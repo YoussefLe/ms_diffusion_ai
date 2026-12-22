@@ -260,6 +260,3 @@ Les tests couvrent notamment :
 - la présence de fichiers générés dans `outputs/` ne garantit pas que tous les artefacts soient recalculables sans les données partenaires ;
 - les résultats mono-seed ne constituent pas une preuve statistique.
 
-## Licence
-
-Ajoutez ici la licence souhaitée avant distribution publique (MIT, Apache-2.0, GPL, ou autre). À défaut d’une licence explicite, les droits ne sont pas accordés et le dépôt reste soumis aux règles par défaut du titulaire.
