@@ -1,0 +1,5 @@
+dimension,N,method,Dmax_db_mean,Dmax_db_std,Dmax_db_median,Dmax_db_min,Dmax_db_max,PeakRed_db_mean,PeakRed_db_std,eta_vis_mean,eta_vis_std,physics_evals_mean,physics_evals_std,elapsed_s_mean,elapsed_s_std,judge_backend
+1D,16,GA depart aleatoire,3.0801000000000003,0.25675211131881026,3.0015,2.8124,3.4264,8.961800000000002,0.25748282790638005,1.0,0.0,32.0,0.0,0.0,0.0,local_reimplementation
+1D,16,GA depart NN1,2.6335666666666664,0.20935074768329723,2.7816,2.3375,2.7816,9.408666666666667,0.210104994916563,1.0,0.0,32.0,0.0,0.0,0.0,local_reimplementation
+1D,16,GA aleatoire + affinage local,3.0801000000000003,0.25675211131881026,3.0015,2.8124,3.4264,8.961800000000002,0.25748282790638005,1.0,0.0,112.0,0.0,0.0,0.0,local_reimplementation
+1D,16,GA NN1 + affinage local,2.6335666666666664,0.20935074768329723,2.7816,2.3375,2.7816,9.408666666666667,0.210104994916563,1.0,0.0,112.0,0.0,0.0,0.0,local_reimplementation

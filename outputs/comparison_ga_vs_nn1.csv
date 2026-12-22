@@ -1,0 +1,73 @@
+dimension,N,method,Dmax_db,PeakRed_db,eta_vis,physics_evals,elapsed_s,feasible,seed,judge_backend
+1D,16,Reference Rudin-Shapiro (reproduite),2.8178,9.2255,1.0,1,0.0,True,42,local_reimplementation
+1D,16,NN1 sequence stockee (sans GA),2.7816,9.2601,1.0,1,0.0,True,42,local_reimplementation
+1D,16,GA depart aleatoire,2.4487,9.5946,1.0,3904,0.3,True,42,local_reimplementation
+1D,16,GA depart NN1,2.3375,9.7058,1.0,3904,0.4,True,42,local_reimplementation
+1D,16,GA aleatoire + affinage local,2.4487,9.5946,1.0,4864,0.3,True,42,local_reimplementation
+1D,16,GA NN1 + affinage local,2.3375,9.7058,1.0,4864,0.41,True,42,local_reimplementation
+1D,32,Reference Rudin-Shapiro (reproduite),3.0103,12.0412,1.0,1,0.0,True,42,local_reimplementation
+1D,32,NN1 sequence stockee (sans GA),3.1733,11.8806,1.0,1,0.0,True,42,local_reimplementation
+1D,32,GA depart aleatoire,3.4214,11.6312,1.0,3904,0.35,True,42,local_reimplementation
+1D,32,GA depart NN1,3.0103,12.0412,1.0,3904,0.27,True,42,local_reimplementation
+1D,32,GA aleatoire + affinage local,3.4214,11.6312,1.0,5824,0.35,True,42,local_reimplementation
+1D,32,GA NN1 + affinage local,3.0103,12.0412,1.0,5824,0.27,True,42,local_reimplementation
+1D,50,Reference Rudin-Shapiro (reproduite),5.6556,11.3348,1.0,1,0.0,True,42,local_reimplementation
+1D,50,NN1 sequence stockee (sans GA),3.3339,13.6574,1.0,1,0.0,True,42,local_reimplementation
+1D,50,GA depart aleatoire,4.1387,12.8517,1.0,3904,0.22,True,42,local_reimplementation
+1D,50,GA depart NN1,3.3339,13.6574,1.0,3904,0.27,True,42,local_reimplementation
+1D,50,GA aleatoire + affinage local,3.9458,13.0466,1.0,6904,0.23,True,42,local_reimplementation
+1D,50,GA NN1 + affinage local,3.1353,13.8571,1.0,6904,0.27,True,42,local_reimplementation
+1D,64,Reference Rudin-Shapiro (reproduite),3.0086,15.0554,1.0,1,0.0,True,42,local_reimplementation
+1D,64,NN1 sequence stockee (sans GA),3.7211,14.3441,1.0,1,0.0,True,42,local_reimplementation
+1D,64,GA depart aleatoire,4.3061,13.7569,1.0,3904,0.23,True,42,local_reimplementation
+1D,64,GA depart NN1,3.0086,15.0554,1.0,3904,0.26,True,42,local_reimplementation
+1D,64,GA aleatoire + affinage local,4.0329,14.0295,1.0,7744,0.23,True,42,local_reimplementation
+1D,64,GA NN1 + affinage local,3.0086,15.0554,1.0,7744,0.27,True,42,local_reimplementation
+1D,100,Reference Rudin-Shapiro (reproduite),5.684,14.3168,1.0,1,0.0,True,42,local_reimplementation
+1D,100,NN1 sequence stockee (sans GA),3.5174,16.4868,1.0,1,0.0,True,42,local_reimplementation
+1D,100,GA depart aleatoire,4.9143,15.087,1.0,3904,0.23,True,42,local_reimplementation
+1D,100,GA depart NN1,3.5174,16.4868,1.0,3904,0.25,True,42,local_reimplementation
+1D,100,GA aleatoire + affinage local,4.0465,15.9548,1.0,9904,0.25,True,42,local_reimplementation
+1D,100,GA NN1 + affinage local,3.5174,16.4868,1.0,9904,0.25,True,42,local_reimplementation
+1D,128,Reference Rudin-Shapiro (reproduite),3.0103,18.0618,1.0,1,0.0,True,42,local_reimplementation
+1D,128,NN1 sequence stockee (sans GA),3.8297,17.243,1.0,1,0.0,True,42,local_reimplementation
+1D,128,GA depart aleatoire,4.8874,16.1848,1.0,3904,0.23,True,42,local_reimplementation
+1D,128,GA depart NN1,3.0103,18.0618,1.0,3904,0.25,True,42,local_reimplementation
+1D,128,GA aleatoire + affinage local,4.6558,16.4163,1.0,11584,0.24,True,42,local_reimplementation
+1D,128,GA NN1 + affinage local,3.0103,18.0618,1.0,11584,0.25,True,42,local_reimplementation
+2D,16,Reference Golay-RS separable (reproduite),5.6839,18.4511,0.8307,1,0.0,True,42,local_reimplementation
+2D,16,Matrice IA separable du binome (sans GA),5.0795,19.1549,0.6885,1,0.0,True,42,local_reimplementation
+2D,16,GA depart aleatoire,6.5049,17.284,0.831,832,11.48,True,42,local_reimplementation
+2D,16,GA depart NN1,5.0795,19.1549,0.6885,832,11.36,True,42,local_reimplementation
+2D,16,GA aleatoire + affinage local,5.9473,17.8222,0.8191,4672,13.46,True,42,local_reimplementation
+2D,16,GA NN1 + affinage local,4.7489,19.5177,0.6879,4672,11.97,True,42,local_reimplementation
+2D,32,Reference Golay-RS separable (reproduite),6.0028,24.0824,0.7678,1,0.0,True,42,local_reimplementation
+2D,32,Matrice IA separable du binome (sans GA),6.3457,23.7639,0.7811,1,0.0,True,42,local_reimplementation
+2D,32,GA depart aleatoire,7.6761,22.3848,0.7926,832,10.09,True,42,local_reimplementation
+2D,32,GA depart NN1,6.0028,24.0824,0.7678,832,10.08,True,42,local_reimplementation
+2D,32,GA aleatoire + affinage local,7.1127,22.965,0.7926,4672,12.01,True,42,local_reimplementation
+2D,32,GA NN1 + affinage local,6.0028,24.0824,0.7678,4672,10.36,True,42,local_reimplementation
+2D,50,Reference Golay-RS separable (reproduite),11.293,22.6861,0.8289,1,0.0,True,42,local_reimplementation
+2D,50,Matrice IA separable du binome (sans GA),6.4758,27.5335,0.7386,1,0.0,True,42,local_reimplementation
+2D,50,GA depart aleatoire,8.4338,25.4374,0.7776,832,10.97,True,42,local_reimplementation
+2D,50,GA depart NN1,6.4758,27.5335,0.7386,832,10.28,True,42,local_reimplementation
+2D,50,GA aleatoire + affinage local,7.6452,26.2257,0.7783,4672,13.47,True,42,local_reimplementation
+2D,50,GA NN1 + affinage local,5.975,28.0391,0.7396,4672,11.91,True,42,local_reimplementation
+2D,64,Reference Golay-RS separable (reproduite),5.9588,30.1944,0.7989,1,0.0,True,42,local_reimplementation
+2D,64,Matrice IA separable du binome (sans GA),7.4225,28.6881,0.7666,1,0.0,True,42,local_reimplementation
+2D,64,GA depart aleatoire,8.5699,27.4421,0.7914,832,11.23,True,42,local_reimplementation
+2D,64,GA depart NN1,5.9588,30.1944,0.7989,832,11.01,True,42,local_reimplementation
+2D,64,GA aleatoire + affinage local,8.2781,27.7312,0.7893,4672,13.37,True,42,local_reimplementation
+2D,64,GA NN1 + affinage local,5.9588,30.1944,0.7989,4672,11.3,True,42,local_reimplementation
+2D,100,Reference Golay-RS separable (reproduite),11.368,28.6336,0.7731,1,0.0,True,42,local_reimplementation
+2D,100,Matrice IA separable du binome (sans GA),6.8848,33.1284,0.7555,1,0.0,True,42,local_reimplementation
+2D,100,GA depart aleatoire,9.2166,30.7181,0.787,832,10.89,True,42,local_reimplementation
+2D,100,GA depart NN1,6.8848,33.1284,0.7555,832,11.12,True,42,local_reimplementation
+2D,100,GA aleatoire + affinage local,8.7878,31.1437,0.787,4672,14.32,True,42,local_reimplementation
+2D,100,GA NN1 + affinage local,6.8496,33.1607,0.7556,4672,11.67,True,42,local_reimplementation
+2D,128,Reference Golay-RS separable (reproduite),5.9976,36.1236,0.7782,1,0.0,True,42,local_reimplementation
+2D,128,Matrice IA separable du binome (sans GA),7.6894,34.486,0.7566,1,0.0,True,42,local_reimplementation
+2D,128,GA depart aleatoire,9.2617,32.8316,0.778,832,11.9,True,42,local_reimplementation
+2D,128,GA depart NN1,5.9976,36.1236,0.7782,832,11.84,True,42,local_reimplementation
+2D,128,GA aleatoire + affinage local,8.9961,33.0922,0.7781,4672,13.74,True,42,local_reimplementation
+2D,128,GA NN1 + affinage local,5.9976,36.1236,0.7782,4672,12.13,True,42,local_reimplementation

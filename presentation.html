@@ -1,0 +1,345 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ms_diffusion_ai — présentation du projet Python</title>
+<style>
+  :root{
+    --ink:#111111; --muted:#737373; --line:#E5E5E5; --panel:#F7F7F7; --bg:#FFFFFF;
+  }
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html,body{background:var(--bg); color:var(--ink);
+    font-family:"Helvetica Neue",Helvetica,Arial,"Segoe UI",sans-serif;
+    font-size:20px; line-height:1.55;}
+  .deck{height:100vh; overflow:hidden; position:relative;}
+  .slide{display:none; height:100vh; padding:7vh 10vw; flex-direction:column;
+    justify-content:center; max-width:1280px; margin:0 auto;}
+  .slide.active{display:flex;}
+  .kicker{font-size:.68rem; letter-spacing:.28em; text-transform:uppercase;
+    color:var(--muted); margin-bottom:1.6rem;}
+  h1{font-size:3.2rem; font-weight:600; letter-spacing:-.01em; line-height:1.1;}
+  h2{font-size:2rem; font-weight:600; margin-bottom:2.2rem; letter-spacing:-.01em;}
+  .sub{color:var(--muted); font-size:1.05rem; margin-top:1.2rem; max-width:46rem;}
+  .rule{border:none; border-top:1px solid var(--line); margin:2rem 0;}
+  .cols{display:grid; grid-template-columns:1fr 1fr; gap:3.5rem; align-items:start;}
+  .cols3{display:grid; grid-template-columns:1fr 1fr 1fr; gap:2.5rem; align-items:start;}
+  .card{border:1px solid var(--line); border-radius:4px; padding:1.1rem 1.25rem;
+    background:var(--bg);}
+  .panel{background:var(--panel); border-radius:4px; padding:1rem 1.25rem;}
+  ul.clean{list-style:none;}
+  ul.clean li{padding-left:1.3rem; position:relative; margin-bottom:.7rem; color:var(--ink);}
+  ul.clean li::before{content:"—"; position:absolute; left:0; color:var(--muted);}
+  ul.clean li small{display:block; color:var(--muted); font-size:.85rem; margin-top:.1rem;}
+  code, .mono{font-family:"SF Mono",Consolas,"Courier New",monospace; font-size:.86em;}
+  .code{background:var(--panel); border:1px solid var(--line); border-radius:4px;
+    padding:1rem 1.25rem; font-family:Consolas,"Courier New",monospace;
+    font-size:.82rem; color:var(--ink); white-space:pre; overflow-x:auto; line-height:1.7;}
+  .label{font-size:.7rem; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--muted); margin-bottom:.6rem;}
+  .num{font-size:2.1rem; font-weight:600; letter-spacing:-.02em;}
+  .num small{font-size:1rem; color:var(--muted); font-weight:400;}
+  img.figure{width:100%; border:1px solid var(--line); border-radius:4px;
+    filter:grayscale(100%); background:#fff;}
+  .caption{font-size:.78rem; color:var(--muted); margin-top:.5rem;}
+  .flow{display:flex; flex-direction:column; gap:.8rem;}
+  .step{display:grid; grid-template-columns:11.5rem 1fr; gap:1.5rem;
+    padding-bottom:.8rem; border-bottom:1px solid var(--line); align-items:baseline;}
+  .step:last-child{border-bottom:none;}
+  .step .who{font-family:Consolas,monospace; font-size:.78rem; color:var(--ink);
+    background:var(--panel); border:1px solid var(--line); border-radius:3px;
+    padding:.35rem .5rem; text-align:center;}
+  .step .what{font-size:.9rem; color:var(--ink);}
+  .step .what small{color:var(--muted);}
+  .nav{position:fixed; bottom:1.4rem; right:2rem; color:var(--muted);
+    font-size:.78rem; letter-spacing:.15em; user-select:none;}
+  .pageno{position:fixed; bottom:1.4rem; left:2rem; color:var(--muted);
+    font-size:.78rem; letter-spacing:.15em;}
+  .hint{position:fixed; top:1.4rem; right:2rem; color:var(--muted); font-size:.72rem;
+    letter-spacing:.12em;}
+  footer.note{color:var(--muted); font-size:.8rem; margin-top:2rem;}
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+<!-- ═══════════ SLIDE 1 — TITRE ═══════════ -->
+<section class="slide active">
+  <div class="kicker">Projet Python · pipeline IA</div>
+  <h1>ms_diffusion_ai</h1>
+  <p class="sub">
+    Optimisation de la diffusion d'une métasurface codée 1&nbsp;bit par IA —
+    un pipeline Python intégré : simulateur vectorisé, génération de données,
+    modèles de substitution PyTorch, optimisation et figures scientifiques.
+  </p>
+  <hr class="rule">
+  <div class="cols">
+    <div>
+      <div class="label">Lancer le pipeline complet</div>
+      <div class="code">python main.py --mode 2D --size 16 \
+       --samples 15000 --model cnn --epochs 50</div>
+    </div>
+    <div>
+      <div class="label">Valider</div>
+      <div class="code">python -m pytest tests -q
+# 11 passed</div>
+    </div>
+  </div>
+  <p class="sub" style="font-size:.85rem;">
+    Format : présentation HTML autonome — flèches ←/→ pour naviguer.
+    Palette : blanc, noir, gris. Toutes les figures sont en niveaux de gris.
+  </p>
+</section>
+
+<!-- ═══════════ SLIDE 2 — VUE D'ENSEMBLE ═══════════ -->
+<section class="slide">
+  <div class="kicker">1 · Vue d'ensemble</div>
+  <h2>Le projet en tant que logiciel</h2>
+  <div class="cols">
+    <div>
+      <ul class="clean">
+        <li>Objectif logiciel
+          <small>produire, de bout en bout, un motif binaire à faible RCS :
+          données → entraînement → optimisation → figures.</small></li>
+        <li>Deux géométries pilotées par la CLI
+          <small><span class="mono">--mode 1D</span> (N = 16/32) ou
+          <span class="mono">--mode 2D</span> (8×8, 16×16).</small></li>
+        <li>Reproductibilité
+          <small>seed unique propagée à <span class="mono">random</span>,
+          <span class="mono">numpy</span>, <span class="mono">torch</span>
+          via <span class="mono">seed_everything()</span>.</small></li>
+        <li>Device automatique
+          <small><span class="mono">torch.device("cuda" if torch.cuda.is_available()
+          else "cpu")</span> — exécutions montrées ici : CPU.</small></li>
+        <li>Typage strict, docstrings, <span class="mono">pathlib</span>,
+          zéro placeholder.</li>
+      </ul>
+    </div>
+    <div>
+      <div class="label">Stack (requirements.txt)</div>
+      <div class="panel mono" style="font-size:.8rem;">
+        Python 3.10+<br>
+        numpy · scipy · torch<br>
+        scikit-learn · matplotlib<br>
+        tqdm · pytest
+      </div>
+      <div class="label" style="margin-top:1.4rem;">Interface CLI (main.py)</div>
+      <div class="code">--mode {1D,2D}   --size N
+--samples       --model {mlp,cnn}
+--epochs  --batch-size  --lr  --seed
+--ga-gens  --sa-pool  --sa-rounds
+--reuse-data</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ SLIDE 3 — ARCHITECTURE ═══════════ -->
+<section class="slide">
+  <div class="kicker">2 · Architecture</div>
+  <h2>Modules du dépôt</h2>
+  <div class="cols">
+    <div>
+      <div class="code">ms_diffusion_ai/
+├── main.py          # CLI, orchestration
+├── config.py        # dataclasses + seeds + chemins
+├── make_slides.py   # pptx (annexe)
+├── physics/
+│   ├── array_factor.py
+│   └── benchmarks.py
+├── dataset/
+│   └── generate_data.py
+├── models/
+│   ├── surrogate.py
+│   └── train.py
+├── optimization/
+│   └── optimizers.py
+├── visualization/
+│   └── plots.py
+├── tests/
+│   └── test_pipeline.py
+└── outputs/
+    ├── data/ · models/ · figures/
+    └── results.json</div>
+    </div>
+    <div class="flow">
+      <div class="step"><div class="who">config.py</div>
+        <div class="what">source unique des hyperparamètres
+        <small>Physics / Data / Train / Opt dataclasses, grilles angulaires,
+        chemins <span class="mono">outputs/</span></small></div></div>
+      <div class="step"><div class="who">physics/</div>
+        <div class="what">simulateur vectorisé + benchmarks analytiques
+        <small>AF = S @ E (produit matriciel complexe), métriques RCSR / uniformité</small></div></div>
+      <div class="step"><div class="who">dataset/</div>
+        <div class="what">génération équilibrée → <span class="mono">.npz</span></div></div>
+      <div class="step"><div class="who">models/</div>
+        <div class="what">surrogates PyTorch + boucle d'entraînement</div></div>
+      <div class="step"><div class="who">optimization/</div>
+        <div class="what">GA exact vs optimisation assistée par IA</div></div>
+      <div class="step"><div class="who">visualization/</div>
+        <div class="what">figures 300 DPI pour présentation</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ SLIDE 4 — FLUX DE DONNÉES ═══════════ -->
+<section class="slide">
+  <div class="kicker">2 · Flux de données</div>
+  <h2>De main.py jusqu'à outputs/</h2>
+  <div class="flow" style="max-width:62rem;">
+    <div class="step"><div class="who">main.py</div>
+      <div class="what">parse la CLI → construit <span class="mono">Config</span>
+      (mode, taille, budget) → appelle chaque étape dans l'ordre.</div></div>
+    <div class="step"><div class="who">generate_data.py</div>
+      <div class="what">motifs 0/1 (aléatoires · blocs · symétriques) évalués par
+      le simulateur → archive
+      <span class="mono">outputs/data/dataset_{mode}_{size}_{samples}.npz</span>
+      <small>bits (n, cellules) int8 · rcsr_db · uniformity · pattern
+      sous-échantillonné · kinds</small></div></div>
+    <div class="step"><div class="who">train.py</div>
+      <div class="what">charge le .npz → split 70/15/15 (indices permutés seedés)
+      → normalisateur ajusté sur le train seul → loaders PyTorch →
+      <span class="mono">outputs/models/best_model.pt</span>
+      (poids + normalisateur + historique).</div></div>
+    <div class="step"><div class="who">optimizers.py</div>
+      <div class="what">GA (physique exacte) et recherche assistée par le réseau
+      (re-validation physique du top-64) → meilleur motif binaire.</div></div>
+    <div class="step"><div class="who">plots.py</div>
+      <div class="what">4 figures 300 DPI dans
+      <span class="mono">outputs/figures/</span> + résumé JSON
+      <span class="mono">outputs/results.json</span>.</div></div>
+  </div>
+</section>
+
+<!-- ═══════════ SLIDE 5 — IA & OPTIMISATION ═══════════ -->
+<section class="slide">
+  <div class="kicker">3 · Données, entraînement & optimisation</div>
+  <h2>Côté logiciel</h2>
+  <div class="cols">
+    <div>
+      <div class="label">Surrogates (models/surrogate.py)</div>
+      <ul class="clean">
+        <li><span class="mono">SurrogateMLP</span> — Linear · BatchNorm · GELU ·
+          Dropout, blocs résiduels.</li>
+        <li><span class="mono">SurrogateCNN</span> — Conv1d (1D) / Conv2d (2D)
+          résiduels + pooling adaptatif (tailles variables).</li>
+        <li>Trois sorties simultanées : RCSR, uniformité, profil du diagramme
+          (perte MSE pondérée 5 / 1 / 0.2).</li>
+        <li>Entraînement : AdamW, ReduceLROnPlateau, early stopping
+          (patience 12), meilleur modèle sauvegardé.</li>
+      </ul>
+      <div class="label" style="margin-top:1.2rem;">Sans fuite de données</div>
+      <div class="panel" style="font-size:.88rem;">
+        Split 70 / 15 / 15 effectué <strong>avant</strong> la normalisation ;
+        moyenne / écart-type calculés sur le train uniquement, appliqués
+        ensuite aux trois jeux.
+      </div>
+    </div>
+    <div>
+      <div class="label">Deux optimiseurs (optimization/optimizers.py)</div>
+      <ul class="clean">
+        <li>GA classique — tournoi, croisement uniforme, mutation par bit,
+          élitisme ; chaque candidat évalué par le simulateur exact.</li>
+        <li>Assisté par IA — warm start (benchmarks) puis
+          ~10 000 – 28 000 candidats scorés par le réseau en quelques
+          secondes ; les 64 meilleurs sont
+          <strong>re-validés par la physique exacte</strong> : le résultat
+          final est toujours une valeur simulée, jamais une prédiction.</li>
+        <li>Comparaison loggée : RCSR atteint, temps total, nombre
+          d'évaluations physiques vs surrogate.</li>
+      </ul>
+      <div class="label" style="margin-top:1.2rem;">Figures associées</div>
+      <img class="figure" src="outputs/figures_gray/optimizer_comparison.png" alt="Comparaison des optimiseurs">
+      <div class="caption">optimizer_comparison.png — |RCSR| et temps par optimiseur
+      (dernière exécution).</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ SLIDE 6 — VALIDATION & LIVRABLES ═══════════ -->
+<section class="slide">
+  <div class="kicker">4 · Validation & livrables</div>
+  <h2>Tests et résultats observés</h2>
+  <div class="cols3">
+    <div>
+      <div class="label">pytest — 11 / 11</div>
+      <div class="panel" style="font-size:.85rem;">
+        pic PEC = (M·N)² à θ = 0<br>
+        symétrie du diagramme (1D/2D)<br>
+        dimensions des tenseurs (MLP, CNN, 1D/2D)<br>
+        mini-pipeline train + optimisation e2e
+      </div>
+      <div class="label" style="margin-top:1.2rem;">Exécution 1D (N=16, console)</div>
+      <div style="font-size:.85rem; color:var(--muted);">
+        R²(RCSR) = 0.877 — GA −9.41 dB (1 984 évals physique) ;
+        assisté −9.19 dB (64 évals).
+      </div>
+    </div>
+    <div>
+      <div class="label">results.json — 2D 16×16 (dernière exécution)</div>
+      <div style="font-size:.9rem;">
+        <div class="num">R² = 0.836 <small>RCSR test</small></div>
+        <div class="num">1.1× <small>speedup NN / physique</small></div>
+        <hr class="rule" style="margin:1rem 0;">
+        <table style="font-size:.85rem; width:100%;">
+          <tr><td></td><td style="color:var(--muted);">RCSR</td><td style="color:var(--muted);">évals phys.</td></tr>
+          <tr><td>GA exact</td><td>−17.67 dB</td><td>1 344</td></tr>
+          <tr><td>Assisté IA</td><td><strong>−24.18 dB</strong></td><td>64</td></tr>
+        </table>
+        <small style="color:var(--muted);">−24.18 dB = l'optimum damier analytique,
+        atteint sur un espace de 2²⁵⁶ configurations.</small>
+      </div>
+    </div>
+    <div>
+      <div class="label">Livrables (outputs/)</div>
+      <ul class="clean" style="font-size:.85rem;">
+        <li><span class="mono">data/*.npz</span> — datasets</li>
+        <li><span class="mono">models/best_model.pt</span></li>
+        <li><span class="mono">figures/</span> — training_curves,
+        pattern_comparison_1d/2d, optimal_metasurface, optimizer_comparison (300 DPI)</li>
+        <li><span class="mono">results.json</span> — résumé complet</li>
+      </ul>
+      <img class="figure" src="outputs/figures_gray/training_curves.png" alt="Courbes d'entraînement">
+      <div class="caption">training_curves.png — pertes train/val (échelle log)
+      et prédiction vs vérité terrain.</div>
+    </div>
+  </div>
+  <footer class="note">
+    Remarque : le speedup mesuré dépend de la géométrie — le simulateur NumPy
+    vectorisé est plus rapide que le réseau pour les petites surfaces 1D ;
+    le surrogate devient rentable en 2D (matrice de pilotage plus lourde).
+  </footer>
+</section>
+
+</div>
+
+<div class="hint">← → pour naviguer</div>
+<div class="pageno" id="pageno">1 / 6</div>
+<div class="nav">ms_diffusion_ai</div>
+
+<script>
+  const slides = document.querySelectorAll('.slide');
+  let i = 0;
+  const show = () => {
+    slides.forEach((s, k) => s.classList.toggle('active', k === i));
+    document.getElementById('pageno').textContent = (i + 1) + ' / ' + slides.length;
+  };
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+      i = Math.min(i + 1, slides.length - 1); show();
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      i = Math.max(i - 1, 0); show();
+    } else if (e.key === 'Home') { i = 0; show(); }
+    else if (e.key === 'End') { i = slides.length - 1; show(); }
+  });
+  document.addEventListener('click', (e) => {
+    if (e.clientX > window.innerWidth / 2) {
+      i = Math.min(i + 1, slides.length - 1);
+    } else {
+      i = Math.max(i - 1, 0);
+    }
+    show();
+  });
+  show();
+</script>
+</body>
+</html>

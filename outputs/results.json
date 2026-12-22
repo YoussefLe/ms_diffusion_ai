@@ -1,0 +1,62 @@
+{
+  "config": {
+    "mode": "2D",
+    "size": 16,
+    "cells": 256,
+    "samples": 800,
+    "model": "cnn",
+    "epochs": 4,
+    "device": "cpu"
+  },
+  "test_metrics": {
+    "rcsr": {
+      "MAE": 1.2856875658035278,
+      "RMSE": 1.5625195503234863,
+      "R2": 0.8359726071357727
+    },
+    "uniformity": {
+      "MAE": 0.033574167639017105,
+      "RMSE": 0.040905486792325974,
+      "R2": 0.8281430006027222
+    }
+  },
+  "speedup": 1.1448290291801086,
+  "benchmarks": {
+    "PEC": {
+      "rcsr_db": 0.0,
+      "uniformity": 0.19840305200172972
+    },
+    "Checkerboard": {
+      "rcsr_db": -24.180814975452808,
+      "uniformity": 0.2412043052459158
+    },
+    "PseudoRandom": {
+      "rcsr_db": -16.175008785943632,
+      "uniformity": 0.4855820894027057
+    }
+  },
+  "optimization": {
+    "Genetic Algorithm (exact physics)": {
+      "rcsr_db": -17.67185152765234,
+      "rcsr_db_abs": 17.67185152765234,
+      "uniformity": 0.5424583057801992,
+      "elapsed_s": 0.7742892999667674,
+      "physics_evals": 1344,
+      "surrogate_evals": 0
+    },
+    "Surrogate-Assisted (AI + re-validation)": {
+      "rcsr_db": -24.180814975452808,
+      "rcsr_db_abs": 24.180814975452808,
+      "uniformity": 0.2412043052459158,
+      "elapsed_s": 5.351191699970514,
+      "physics_evals": 64,
+      "surrogate_evals": 10240
+    }
+  },
+  "figures": {
+    "training": "C:\\Users\\Youssef Lamine\\ms_diffusion_ai\\outputs\\figures\\training_curves.png",
+    "pattern_comparison": "C:\\Users\\Youssef Lamine\\ms_diffusion_ai\\outputs\\figures\\pattern_comparison_2d.png",
+    "optimal_metasurface": "C:\\Users\\Youssef Lamine\\ms_diffusion_ai\\outputs\\figures\\optimal_metasurface.png",
+    "optimizer_comparison": "C:\\Users\\Youssef Lamine\\ms_diffusion_ai\\outputs\\figures\\optimizer_comparison.png"
+  }
+}

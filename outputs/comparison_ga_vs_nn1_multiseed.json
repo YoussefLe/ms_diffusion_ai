@@ -1,0 +1,996 @@
+{
+  "judge_backend": "local_reimplementation",
+  "judge_validation": {
+    "judge_backend": "local_reimplementation",
+    "official_package_available": false,
+    "checks": [
+      {
+        "source": "matrice_2d_separable.json N=16",
+        "Dmax_db_error": 2.0955672856537433e-05,
+        "PeakRed_db_error": 0.0,
+        "eta_vis_error": 0.0
+      },
+      {
+        "source": "matrice_2d_separable.json N=32",
+        "Dmax_db_error": 4.259600860567758e-05,
+        "PeakRed_db_error": 0.0,
+        "eta_vis_error": 0.0
+      },
+      {
+        "source": "matrice_2d_separable.json N=50",
+        "Dmax_db_error": 0.0008377111097521706,
+        "PeakRed_db_error": 0.0,
+        "eta_vis_error": 1.1102230246251565e-16
+      },
+      {
+        "source": "matrice_2d_separable.json N=64",
+        "Dmax_db_error": 0.0008785755909608284,
+        "PeakRed_db_error": 0.0,
+        "eta_vis_error": 1.1102230246251565e-16
+      },
+      {
+        "source": "matrice_2d_separable.json N=100",
+        "Dmax_db_error": 0.00045625120985004486,
+        "PeakRed_db_error": 0.0,
+        "eta_vis_error": 0.0
+      },
+      {
+        "source": "matrice_2d_separable.json N=128",
+        "Dmax_db_error": 0.004958413502094139,
+        "PeakRed_db_error": 0.0,
+        "eta_vis_error": 3.3306690738754696e-16
+      },
+      {
+        "source": "affinage_2d_meilleure N=100",
+        "Dmax_db_error": 0.021954792961100367,
+        "PeakRed_db_error": 0.022016000588365614,
+        "eta_vis_error": 5.551115123125783e-17
+      }
+    ],
+    "max_error": {
+      "Dmax_db": 0.021954792961100367,
+      "PeakRed_db": 0.022016000588365614,
+      "eta_vis": 3.3306690738754696e-16
+    }
+  },
+  "alignment": {
+    "simulateur_exact": "metasurface_sim (package des collegues du binome) absent de la machine ; juge exact reimplemente depuis les formules documentees chez le binome (simulateur_1d.py, affinage_2d.py, verifier_matrice.py) et valide contre ses metriques officielles enregistrees (ecarts <= 0.03 dB, eta_vis <= 1e-3).",
+    "conventions": "bits {0,1}, bit 1 = phase 180 deg, I = 1 - 2B ; dx = dy = lambda/2 ; incidence normale (alignee sur simulateur_1d.py et separable_2d.py) ; spectre FFT n_fft = 1024 (1D) / 512 (2D) ; PeakRed = magnitude positive de 10 log10(P_pic / Ncells^2) ; eta_vis = energie du disque visible / energie totale de la boite FFT |u| <= 1/(2 dx~) ; seuil 0.60 ajuste au pas.",
+    "references": "MPS-MaxMF / MPS-Alt / Golay 2D Luke : generateurs du package absent, non reproduits localement (documente). Rudin-Shapiro 1D et Golay-RS separable 2D (produit externe) reproduits et valides contre resume_tailles.json.",
+    "matrice_affinee_100": "affinage_2d_meilleure.npy (binome) a ete affinee pour dx=0.45, dy=0.30, theta_inc=30 deg, phi_inc=0 deg ; aucune frequence n'est renseignee dans ses metadonnees. Ici elle n'est utilisee que comme code binaire de depart pour le GA 2D a N=100 avec la configuration explicite du benchmark (dx=dy=0.5, incidence normale); ces configurations ne sont pas declarees identiques."
+  },
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "budget": {
+    "population_1D": 8,
+    "generations_1D": 3,
+    "population_2D": 8,
+    "generations_2D": 2,
+    "identiques_entre_methodes": true
+  },
+  "summary": [
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "GA depart aleatoire",
+      "Dmax_db": {
+        "mean": 3.0801000000000003,
+        "std": 0.25675211131881026,
+        "median": 3.0015,
+        "min": 2.8124,
+        "max": 3.4264
+      },
+      "PeakRed_db": {
+        "mean": 8.961800000000002,
+        "std": 0.25748282790638005,
+        "median": 9.0397,
+        "min": 8.6148,
+        "max": 9.2309
+      },
+      "eta_vis": {
+        "mean": 1.0,
+        "std": 0.0,
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "physics_evals": {
+        "mean": 32.0,
+        "std": 0.0,
+        "median": 32.0,
+        "min": 32.0,
+        "max": 32.0
+      },
+      "elapsed_s": {
+        "mean": 0.0,
+        "std": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "judge_backend": "local_reimplementation",
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "GA depart NN1",
+      "Dmax_db": {
+        "mean": 2.6335666666666664,
+        "std": 0.20935074768329723,
+        "median": 2.7816,
+        "min": 2.3375,
+        "max": 2.7816
+      },
+      "PeakRed_db": {
+        "mean": 9.408666666666667,
+        "std": 0.210104994916563,
+        "median": 9.2601,
+        "min": 9.2601,
+        "max": 9.7058
+      },
+      "eta_vis": {
+        "mean": 1.0,
+        "std": 0.0,
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "physics_evals": {
+        "mean": 32.0,
+        "std": 0.0,
+        "median": 32.0,
+        "min": 32.0,
+        "max": 32.0
+      },
+      "elapsed_s": {
+        "mean": 0.0,
+        "std": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "judge_backend": "local_reimplementation",
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "GA aleatoire + affinage local",
+      "Dmax_db": {
+        "mean": 3.0801000000000003,
+        "std": 0.25675211131881026,
+        "median": 3.0015,
+        "min": 2.8124,
+        "max": 3.4264
+      },
+      "PeakRed_db": {
+        "mean": 8.961800000000002,
+        "std": 0.25748282790638005,
+        "median": 9.0397,
+        "min": 8.6148,
+        "max": 9.2309
+      },
+      "eta_vis": {
+        "mean": 1.0,
+        "std": 0.0,
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "physics_evals": {
+        "mean": 112.0,
+        "std": 0.0,
+        "median": 112.0,
+        "min": 112.0,
+        "max": 112.0
+      },
+      "elapsed_s": {
+        "mean": 0.0,
+        "std": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "judge_backend": "local_reimplementation",
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "GA NN1 + affinage local",
+      "Dmax_db": {
+        "mean": 2.6335666666666664,
+        "std": 0.20935074768329723,
+        "median": 2.7816,
+        "min": 2.3375,
+        "max": 2.7816
+      },
+      "PeakRed_db": {
+        "mean": 9.408666666666667,
+        "std": 0.210104994916563,
+        "median": 9.2601,
+        "min": 9.2601,
+        "max": 9.7058
+      },
+      "eta_vis": {
+        "mean": 1.0,
+        "std": 0.0,
+        "median": 1.0,
+        "min": 1.0,
+        "max": 1.0
+      },
+      "physics_evals": {
+        "mean": 112.0,
+        "std": 0.0,
+        "median": 112.0,
+        "min": 112.0,
+        "max": 112.0
+      },
+      "elapsed_s": {
+        "mean": 0.0,
+        "std": 0.0,
+        "median": 0.0,
+        "min": 0.0,
+        "max": 0.0
+      },
+      "judge_backend": "local_reimplementation",
+      "seeds": [
+        0,
+        1,
+        2
+      ]
+    }
+  ],
+  "runs": [
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "Reference Rudin-Shapiro (reproduite)",
+      "Dmax_db": 2.8178,
+      "PeakRed_db": 9.2255,
+      "eta_vis": 1.0,
+      "physics_evals": 1,
+      "elapsed_s": 0.0,
+      "feasible": true,
+      "seed": 0,
+      "judge_backend": "local_reimplementation",
+      "extra": {
+        "bits": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "NN1 sequence stockee (sans GA)",
+      "Dmax_db": 2.7816,
+      "PeakRed_db": 9.2601,
+      "eta_vis": 1.0,
+      "physics_evals": 1,
+      "elapsed_s": 0.0,
+      "feasible": true,
+      "seed": 0,
+      "judge_backend": "local_reimplementation",
+      "extra": {
+        "Dmax_1D_officielle_binome": 2.7810590722708275,
+        "indice_sequence": 0,
+        "bits": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "GA depart aleatoire",
+      "Dmax_db": 3.0015,
+      "PeakRed_db": 9.0397,
+      "eta_vis": 1.0,
+      "physics_evals": 32,
+      "elapsed_s": 0.0,
+      "feasible": true,
+      "seed": 0,
+      "judge_backend": "local_reimplementation",
+      "extra": {
+        "best_bits": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "GA depart NN1",
+      "Dmax_db": 2.7816,
+      "PeakRed_db": 9.2601,
+      "eta_vis": 1.0,
+      "physics_evals": 32,
+      "elapsed_s": 0.0,
+      "feasible": true,
+      "seed": 0,
+      "judge_backend": "local_reimplementation",
+      "extra": {
+        "codes_initialisation": [
+          "NN1 sequence 0",
+          "NN1 sequence 1",
+          "NN1 sequence 2",
+          "NN1 sequence 3",
+          "NN1 sequence 4",
+          "NN1 sequence 5"
+        ],
+        "best_bits": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "GA aleatoire + affinage local",
+      "Dmax_db": 3.0015,
+      "PeakRed_db": 9.0397,
+      "eta_vis": 1.0,
+      "physics_evals": 112,
+      "elapsed_s": 0.0,
+      "feasible": true,
+      "seed": 0,
+      "judge_backend": "local_reimplementation",
+      "extra": {
+        "bits_inverses": 0,
+        "best_bits": [
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "GA NN1 + affinage local",
+      "Dmax_db": 2.7816,
+      "PeakRed_db": 9.2601,
+      "eta_vis": 1.0,
+      "physics_evals": 112,
+      "elapsed_s": 0.0,
+      "feasible": true,
+      "seed": 0,
+      "judge_backend": "local_reimplementation",
+      "extra": {
+        "bits_inverses": 0,
+        "best_bits": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "Reference Rudin-Shapiro (reproduite)",
+      "Dmax_db": 2.8178,
+      "PeakRed_db": 9.2255,
+      "eta_vis": 1.0,
+      "physics_evals": 1,
+      "elapsed_s": 0.0,
+      "feasible": true,
+      "seed": 1,
+      "judge_backend": "local_reimplementation",
+      "extra": {
+        "bits": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "NN1 sequence stockee (sans GA)",
+      "Dmax_db": 2.7816,
+      "PeakRed_db": 9.2601,
+      "eta_vis": 1.0,
+      "physics_evals": 1,
+      "elapsed_s": 0.0,
+      "feasible": true,
+      "seed": 1,
+      "judge_backend": "local_reimplementation",
+      "extra": {
+        "Dmax_1D_officielle_binome": 2.7810590722708275,
+        "indice_sequence": 0,
+        "bits": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "GA depart aleatoire",
+      "Dmax_db": 2.8124,
+      "PeakRed_db": 9.2309,
+      "eta_vis": 1.0,
+      "physics_evals": 32,
+      "elapsed_s": 0.0,
+      "feasible": true,
+      "seed": 1,
+      "judge_backend": "local_reimplementation",
+      "extra": {
+        "best_bits": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "GA depart NN1",
+      "Dmax_db": 2.3375,
+      "PeakRed_db": 9.7058,
+      "eta_vis": 1.0,
+      "physics_evals": 32,
+      "elapsed_s": 0.0,
+      "feasible": true,
+      "seed": 1,
+      "judge_backend": "local_reimplementation",
+      "extra": {
+        "codes_initialisation": [
+          "NN1 sequence 0",
+          "NN1 sequence 1",
+          "NN1 sequence 2",
+          "NN1 sequence 3",
+          "NN1 sequence 4",
+          "NN1 sequence 5"
+        ],
+        "best_bits": [
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "GA aleatoire + affinage local",
+      "Dmax_db": 2.8124,
+      "PeakRed_db": 9.2309,
+      "eta_vis": 1.0,
+      "physics_evals": 112,
+      "elapsed_s": 0.0,
+      "feasible": true,
+      "seed": 1,
+      "judge_backend": "local_reimplementation",
+      "extra": {
+        "bits_inverses": 0,
+        "best_bits": [
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1,
+          1,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "GA NN1 + affinage local",
+      "Dmax_db": 2.3375,
+      "PeakRed_db": 9.7058,
+      "eta_vis": 1.0,
+      "physics_evals": 112,
+      "elapsed_s": 0.0,
+      "feasible": true,
+      "seed": 1,
+      "judge_backend": "local_reimplementation",
+      "extra": {
+        "bits_inverses": 0,
+        "best_bits": [
+          1,
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "Reference Rudin-Shapiro (reproduite)",
+      "Dmax_db": 2.8178,
+      "PeakRed_db": 9.2255,
+      "eta_vis": 1.0,
+      "physics_evals": 1,
+      "elapsed_s": 0.0,
+      "feasible": true,
+      "seed": 2,
+      "judge_backend": "local_reimplementation",
+      "extra": {
+        "bits": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "NN1 sequence stockee (sans GA)",
+      "Dmax_db": 2.7816,
+      "PeakRed_db": 9.2601,
+      "eta_vis": 1.0,
+      "physics_evals": 1,
+      "elapsed_s": 0.0,
+      "feasible": true,
+      "seed": 2,
+      "judge_backend": "local_reimplementation",
+      "extra": {
+        "Dmax_1D_officielle_binome": 2.7810590722708275,
+        "indice_sequence": 0,
+        "bits": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "GA depart aleatoire",
+      "Dmax_db": 3.4264,
+      "PeakRed_db": 8.6148,
+      "eta_vis": 1.0,
+      "physics_evals": 32,
+      "elapsed_s": 0.0,
+      "feasible": true,
+      "seed": 2,
+      "judge_backend": "local_reimplementation",
+      "extra": {
+        "best_bits": [
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "GA depart NN1",
+      "Dmax_db": 2.7816,
+      "PeakRed_db": 9.2601,
+      "eta_vis": 1.0,
+      "physics_evals": 32,
+      "elapsed_s": 0.0,
+      "feasible": true,
+      "seed": 2,
+      "judge_backend": "local_reimplementation",
+      "extra": {
+        "codes_initialisation": [
+          "NN1 sequence 0",
+          "NN1 sequence 1",
+          "NN1 sequence 2",
+          "NN1 sequence 3",
+          "NN1 sequence 4",
+          "NN1 sequence 5"
+        ],
+        "best_bits": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0
+        ]
+      }
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "GA aleatoire + affinage local",
+      "Dmax_db": 3.4264,
+      "PeakRed_db": 8.6148,
+      "eta_vis": 1.0,
+      "physics_evals": 112,
+      "elapsed_s": 0.0,
+      "feasible": true,
+      "seed": 2,
+      "judge_backend": "local_reimplementation",
+      "extra": {
+        "bits_inverses": 0,
+        "best_bits": [
+          0,
+          1,
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          0,
+          1
+        ]
+      }
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "GA NN1 + affinage local",
+      "Dmax_db": 2.7816,
+      "PeakRed_db": 9.2601,
+      "eta_vis": 1.0,
+      "physics_evals": 112,
+      "elapsed_s": 0.0,
+      "feasible": true,
+      "seed": 2,
+      "judge_backend": "local_reimplementation",
+      "extra": {
+        "bits_inverses": 0,
+        "best_bits": [
+          1,
+          1,
+          1,
+          1,
+          0,
+          1,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          1,
+          1,
+          0
+        ]
+      }
+    }
+  ],
+  "histories": [
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "GA depart aleatoire",
+      "evals": [
+        8,
+        16,
+        24,
+        32
+      ],
+      "Dmax_db": [
+        4.403415114984256,
+        3.8421787918949795,
+        3.5742035206302614,
+        3.0015456983888877
+      ]
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "GA depart NN1",
+      "evals": [
+        8,
+        16,
+        24,
+        32
+      ],
+      "Dmax_db": [
+        2.781589249262158,
+        2.781589249262158,
+        2.781589249262158,
+        2.781589249262158
+      ]
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "GA depart aleatoire",
+      "evals": [
+        8,
+        16,
+        24,
+        32
+      ],
+      "Dmax_db": [
+        4.214747663483779,
+        4.214747663483779,
+        2.812392622341733,
+        2.812392622341733
+      ]
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "GA depart NN1",
+      "evals": [
+        8,
+        16,
+        24,
+        32
+      ],
+      "Dmax_db": [
+        2.781589249262158,
+        2.781589249262158,
+        2.3375450033234895,
+        2.3375450033234895
+      ]
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "GA depart aleatoire",
+      "evals": [
+        8,
+        16,
+        24,
+        32
+      ],
+      "Dmax_db": [
+        3.6467811699906596,
+        3.426448469443633,
+        3.426448469443633,
+        3.426448469443633
+      ]
+    },
+    {
+      "dimension": "1D",
+      "N": 16,
+      "method": "GA depart NN1",
+      "evals": [
+        8,
+        16,
+        24,
+        32
+      ],
+      "Dmax_db": [
+        2.781589249262158,
+        2.781589249262158,
+        2.781589249262158,
+        2.781589249262158
+      ]
+    }
+  ]
+}
