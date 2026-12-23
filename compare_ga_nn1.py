@@ -40,6 +40,7 @@ import json
 import shutil
 import statistics
 import time
+from dataclasses import replace
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -73,6 +74,9 @@ METHOD_NN1_REFINED = "GA NN1 + affinage local"
 REF_RS = "Reference Rudin-Shapiro (reproduite)"
 REF_RS2D = "Reference Golay-RS separable (reproduite)"
 CTX_NN1_SEQ = "NN1 sequence stockee (sans GA)"
+
+# Reglages du GA modifiables en ligne de commande (vide = reglages d'origine).
+GA_OVERRIDES: dict = {}
 CTX_BINOME_MAT = "Matrice IA separable du binome (sans GA)"
 
 ALIGNMENT_NOTES = {
@@ -156,6 +160,7 @@ def _run_pair_1d(n: int, seed: int, pop: int, gens: int, refine_iters: int,
                  do_refine: bool, nn1_inf: int, base_dir: Optional[str]
                  ) -> Tuple[List[dict], List[dict]]:
     cfg = Config.create("1D", n, seed=seed)
+    cfg = replace(cfg, opt=replace(cfg.opt, **GA_OVERRIDES))
     judge = ExactJudge1D(n)
     rows: List[dict] = []
     histories: List[dict] = []
@@ -227,6 +232,7 @@ def _run_pair_2d(n: int, seed: int, pop: int, gens: int, refine_iters: int,
                  refine_cand: int, do_refine: bool, base_dir: Optional[str]
                  ) -> Tuple[List[dict], List[dict]]:
     cfg = Config.create("2D", n, seed=seed)
+    cfg = replace(cfg, opt=replace(cfg.opt, **GA_OVERRIDES))
     judge = ExactJudge2D(n, n)
     rows: List[dict] = []
     histories: List[dict] = []
@@ -714,12 +720,18 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--skip-2d", action="store_true")
     p.add_argument("--skip-refine", action="store_true")
     p.add_argument("--quick", action="store_true", help="tiny smoke run on N=16 only")
+    p.add_argument("--mutation-bits", type=int, default=0,
+                   help="max bits inverses par enfant (0 = taux par bit d'origine)")
+    p.add_argument("--crossover", choices=("uniform", "block"), default="uniform")
+    p.add_argument("--n-elite", type=int, default=1)
     p.add_argument("--out-dir", default=None)
     return p.parse_args()
 
 
 def main() -> None:
     args = parse_args()
+    GA_OVERRIDES.update(ga_mutation_bits=args.mutation_bits,
+                        ga_crossover_mode=args.crossover, ga_n_elite=args.n_elite)
     if args.judge == "official":
         raise SystemExit("--judge official: no verified official backend is available in this environment")
     sizes_1d = [int(s) for s in args.sizes.split(",") if s.strip()]

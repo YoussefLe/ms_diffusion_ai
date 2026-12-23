@@ -302,6 +302,21 @@ class ExactOptResult:
         )
 
 
+def _block_mask(shape, rng: np.random.Generator) -> np.ndarray:
+    """Masque de croisement par blocs (aplati) : un rectangle aleatoire en 2D,
+    un segment aleatoire en 1D. Echanger un bloc conserve la structure locale
+    des deux parents, contrairement au croisement uniforme bit a bit."""
+    mask = np.zeros(shape, dtype=bool)
+    if len(shape) == 1:
+        a, b = sorted(rng.integers(0, shape[0] + 1, size=2))
+        mask[a:b] = True
+    else:
+        r0, r1 = sorted(rng.integers(0, shape[0] + 1, size=2))
+        c0, c1 = sorted(rng.integers(0, shape[1] + 1, size=2))
+        mask[r0:r1, c0:c1] = True
+    return mask.ravel()
+
+
 def genetic_algorithm_exact(
     cfg: Config,
     judge,
@@ -359,16 +374,28 @@ def genetic_algorithm_exact(
         children = parents.copy()
         for i in range(0, pop_size - 1, 2):
             if rng.random() < o.ga_crossover_rate:
-                mask = rng.random(cells) < 0.5
+                if o.ga_crossover_mode == "block":
+                    mask = _block_mask(cfg.grid_shape, rng)
+                else:
+                    mask = rng.random(cells) < 0.5
                 a, b = children[i].copy(), children[i + 1].copy()
                 children[i][mask] = b[mask]
                 children[i + 1][mask] = a[mask]
 
-        flip = rng.random(children.shape) < o.ga_mutation_rate
-        children = np.where(flip, 1 - children, children).astype(np.int8)
+        if o.ga_mutation_bits > 0:
+            # Quelques bits seulement par enfant : on garde la structure des bons codes.
+            for i in range(pop_size):
+                k = int(rng.integers(1, o.ga_mutation_bits + 1))
+                pos = rng.choice(cells, size=k, replace=False)
+                children[i, pos] = 1 - children[i, pos]
+        else:
+            flip = rng.random(children.shape) < o.ga_mutation_rate
+            children = np.where(flip, 1 - children, children).astype(np.int8)
 
-        # Elitism: keep the current best-scoring individual.
-        children[0] = population[int(np.argmin(fitness))]
+        # Elitism: keep the n_elite best-scoring individuals unchanged.
+        n_el = max(1, min(int(o.ga_n_elite), pop_size))
+        for e, idx_e in enumerate(np.argsort(fitness)[:n_el]):
+            children[e] = population[int(idx_e)]
 
         population = children
         met = evaluate(population)

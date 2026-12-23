@@ -118,8 +118,9 @@ def refine_2d(bits: np.ndarray, judge: ExactJudge2D, iterations: int = 120,
             I[mm[j], nn[j]] *= -1.0
             cur_score = float(scores[j])
             flips += 1
-        else:
-            break
+        # Pas d'arret anticipe : seuls nb_candidates bits sont testes par iteration,
+        # un tirage sans amelioration ne signifie pas qu'on est a un optimum local
+        # (comme dans affinage_2d.Critere2D.affiner, qui continue jusqu'au bout).
     new_bits = ((1.0 - I) / 2.0).astype(np.uint8)
     m = judge.evaluate(new_bits[None, :, :])
     evals = iterations * nb_candidates  # upper bound
