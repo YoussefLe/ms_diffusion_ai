@@ -16,7 +16,7 @@ import pandas as pd
 
 # Methodes montrees sur la figure 1 : (libelle court, nom 1D, nom 2D, couleur)
 METHODES = [
-    ("IA seule (sans GA)", "NN1 sequence stockee (sans GA)",
+    ("NN1 seul (sans GA)", "NN1 sequence stockee (sans GA)",
      "Matrice IA separable du binome (sans GA)", "#f47230"),
     ("GA aleatoire + affinage", "GA aleatoire + affinage local",
      "GA aleatoire + affinage local", "#00b894"),
@@ -40,8 +40,8 @@ def dmax(df):
 
 
 COURTS = {
-    "NN1 sequence stockee (sans GA)": "IA seule",
-    "Matrice IA separable du binome (sans GA)": "IA seule",
+    "NN1 sequence stockee (sans GA)": "NN1 seul",
+    "Matrice IA separable du binome (sans GA)": "NN1 seul",
     "GA depart aleatoire": "GA aleatoire",
     "GA aleatoire + affinage local": "GA aleatoire + aff.",
     "GA depart NN1": "GA NN1",
@@ -105,16 +105,24 @@ def main(path):
         ns = sorted(sub["N"].unique())
         for i, n in enumerate(ns):
             rn = sub[sub["N"] == n]
-            best = rn.loc[rn["D"].idxmin()]
-            # en cas d'egalite avec une reference, on credite la reference
-            ties = rn[(rn["D"] - best["D"]).abs() < 1e-3]
+            # Egalite (a 0,001 dB pres) : on credite l'etape la plus simple qui atteint
+            # ce niveau (reference > IA seule > GA ...), car les etapes suivantes
+            # n'ont rien apporte.
+            dmin = rn["D"].min()
+            ties = rn[(rn["D"] - dmin).abs() < 1e-3]
+            best = ties.iloc[0]   # ordre du CSV : references, IA seule, GA, affinage
             ref_ties = ties[ties["method"].str.startswith("Reference")]
             if not ref_ties.empty:
                 best = ref_ties.iloc[0]
+            # resultat de la chaine complete a ce N (losange), pour comparaison
+            ch = rn[rn["method"] == "GA NN1 + refs officielles + affinage local"]["D"]
+            if not ch.empty:
+                ax.plot(i, ch.iloc[0], marker="D", color="#191919", ms=7, ls="none",
+                        label="Chaine complete (NN1 + refs + GA + affinage)" if i == 0 else None)
             is_ref = best["method"].startswith("Reference")
             col = GRIS if is_ref else "#257de0"
             ax.bar(i, best["D"], color=col, width=0.6)
-            ax.text(i, best["D"] + 0.08, f"{best['D']:.2f}", ha="center", fontsize=9)
+            ax.text(i, best["D"] * 1.04 + 0.05, f"{best['D']:.2f}", ha="center", fontsize=9)
             ax.text(i, 0.15, nom_court(best["method"]), rotation=90, ha="center",
                     va="bottom", fontsize=8, color="white")
         ax.axhline(BORNE_GOLAY, color=GRIS, lw=1, ls=":")
@@ -125,10 +133,13 @@ def main(path):
         for s in ("top", "right"):
             ax.spines[s].set_visible(False)
     handles = [plt.Rectangle((0, 0), 1, 1, color=GRIS),
-               plt.Rectangle((0, 0), 1, 1, color="#257de0")]
-    axes[0][0].legend(handles, ["Code de reference", "Code produit par la chaine IA + GA"],
-                      fontsize=8, frameon=False, loc="upper left")
-    fig.tight_layout()
+               plt.Rectangle((0, 0), 1, 1, color="#257de0"),
+               plt.Line2D([], [], marker="D", color="#191919", ls="none", ms=7)]
+    fig.legend(handles, ["Meilleur code = une reference",
+                         "Meilleur code = produit par l'IA (seule ou + GA)",
+                         "Resultat de la chaine complete a ce N"],
+               loc="lower center", ncol=3, fontsize=9, frameon=False)
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
     f2 = os.path.join(out, "fig2_meilleur_code_par_N.png")
     fig.savefig(f2, dpi=160)
     plt.close(fig)
