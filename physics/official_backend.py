@@ -41,6 +41,21 @@ def official_metrics_2d(bits: np.ndarray, dx: float = 0.5, dy: float = 0.5,
             "eta_vis": float(m["eta_vis"])}
 
 
+def official_references_1d(n: int) -> Dict[str, np.ndarray]:
+    """Official 1D MPS codes (only for the verified lengths, e.g. 50 and 64)."""
+    if not AVAILABLE:
+        return {}
+    refs: Dict[str, np.ndarray] = {}
+    for variant, label in (("max_mf", "MPS-MaxMF"), ("alt", "MPS-Alt")):
+        try:
+            b = np.asarray(ms.get_mps_code_1d(n, variant), dtype=np.uint8).ravel()
+        except ValueError:
+            continue
+        if b.shape == (n,):
+            refs[f"Reference {label} 1D (officiel)"] = b
+    return refs
+
+
 def official_references_2d(n: int) -> Dict[str, np.ndarray]:
     """Official 2D reference codes available for an n x n surface.
 

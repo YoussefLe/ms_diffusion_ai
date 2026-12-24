@@ -212,8 +212,40 @@ def _run_pair_1d(n: int, seed: int, pop: int, gens: int, refine_iters: int,
                                 "best_bits": res_nn1.best_bits.tolist()}))
     histories.append(_history_entry("1D", n, METHOD_NN1, res_nn1))
 
+    # Codes MPS officiels 1D : lignes de reference + troisieme depart (NN1 + refs), meme budget.
+    to_refine = [(res_rand, METHOD_RANDOM_REFINED), (res_nn1, METHOD_NN1_REFINED)]
+    refs = ob.official_references_1d(n)
+    for ref_name, ref_bits in refs.items():
+        mr = judge.evaluate(ref_bits[None, :])
+        rows.append(_row_from_metrics("1D", n, ref_name, {
+            "directivity_max_db": float(mr.dmax_db[0]),
+            "peak_reduction_db": float(mr.peak_reduction_db[0]),
+            "eta_vis": float(mr.eta_vis[0]),
+        }, evals=1, elapsed=0.0, seed=seed, feasible=bool(mr.eta_vis[0] >= judge.seuil_eta),
+            extra={"bits": ref_bits.tolist()}))
+    if refs:
+        init_r = init.copy()
+        names_r = list(names)
+        for k, (ref_name, ref_bits) in enumerate(refs.items()):
+            slot = len(names) + k
+            if slot >= pop:
+                break
+            init_r[slot] = ref_bits.astype(np.int8)
+            names_r.append(ref_name)
+        rng = np.random.default_rng(seed * 1000 + n + 1)
+        t0 = time.perf_counter()
+        res_refs = genetic_algorithm_exact(cfg, judge, rng=rng, init_population=init_r,
+                                           init_names=names_r, pop_size=pop, gens=gens,
+                                           name=METHOD_NN1_REFS)
+        res_refs.elapsed_s = time.perf_counter() - t0
+        rows.append(_res_row("1D", n, METHOD_NN1_REFS, res_refs, seed,
+                             extra={"codes_initialisation": names_r,
+                                    "best_bits": res_refs.best_bits.tolist()}))
+        histories.append(_history_entry("1D", n, METHOD_NN1_REFS, res_refs))
+        to_refine.append((res_refs, METHOD_NN1_REFS_REFINED))
+
     if do_refine:
-        for res, method in ((res_rand, METHOD_RANDOM_REFINED), (res_nn1, METHOD_NN1_REFINED)):
+        for res, method in to_refine:
             t0 = time.perf_counter()
             bits, metrics, evals = refine_1d(res.best_bits, judge, iterations=refine_iters,
                                             rng=np.random.default_rng(seed + 7))
