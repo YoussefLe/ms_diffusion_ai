@@ -66,6 +66,12 @@ def official_references_2d(n: int) -> Dict[str, np.ndarray]:
     if not AVAILABLE:
         return {}
     refs: Dict[str, np.ndarray] = {}
+    # Golay-RS separable officiel (produit exterieur de Rudin-Shapiro).
+    try:
+        refs["Reference Golay-RS separable 2D (officiel)"] = np.asarray(
+            ms.generate_golay_rudin_shapiro_2d(n, n), dtype=np.uint8)
+    except ValueError:
+        pass
     try:
         refs["Reference Golay 2D Luke (officiel)"] = np.asarray(
             ms.generate_golay_nonseparable_2d(n, n), dtype=np.uint8)

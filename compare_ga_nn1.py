@@ -199,8 +199,10 @@ def _run_pair_1d(n: int, seed: int, pop: int, gens: int, refine_iters: int,
     histories.append(_history_entry("1D", n, METHOD_RANDOM, res_rand))
 
     # GA, NN1 warm start: same RNG stream, same budget, only the seeds differ.
+    # "GA depart NN1" = codes NN1 uniquement + aleatoires (aucune reference) :
+    # mesure l'apport de l'IA seule. Les references vont dans "GA depart NN1 + refs".
     init, names = warmstart_population_1d(base=base_dir, n=n, pop=pop,
-                                         nn1_codes=nn1_inf, seed=seed)
+                                         nn1_codes=nn1_inf, seed=seed, include_refs=False)
     rng = np.random.default_rng(seed * 1000 + n + 1)
     t0 = time.perf_counter()
     res_nn1 = genetic_algorithm_exact(cfg, judge, rng=rng, init_population=init,
@@ -309,7 +311,9 @@ def _run_pair_2d(n: int, seed: int, pop: int, gens: int, refine_iters: int,
                          extra={"best_bits": res_rand.best_bits.tolist()}), res_rand.best_bits))
     histories.append(_history_entry("2D", n, METHOD_RANDOM, res_rand))
 
-    init, names = warmstart_population_2d(base=base_dir, n=n, pop=pop, seed=seed)
+    # "GA depart NN1" = codes IA uniquement + aleatoires (aucune reference).
+    init, names = warmstart_population_2d(base=base_dir, n=n, pop=pop, seed=seed,
+                                         include_refs=False)
     rng = np.random.default_rng(seed * 1000 + 500 + n + 1)
     t0 = time.perf_counter()
     res_nn1 = genetic_algorithm_exact(cfg, judge, rng=rng, init_population=init,
