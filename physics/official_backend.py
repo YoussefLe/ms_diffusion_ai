@@ -42,10 +42,14 @@ def official_metrics_2d(bits: np.ndarray, dx: float = 0.5, dy: float = 0.5,
 
 
 def official_references_1d(n: int) -> Dict[str, np.ndarray]:
-    """Official 1D MPS codes (only for the verified lengths, e.g. 50 and 64)."""
+    """Official 1D references: Rudin-Shapiro (all lengths) and MPS (verified lengths only, e.g. 50 and 64)."""
     if not AVAILABLE:
         return {}
     refs: Dict[str, np.ndarray] = {}
+    # Rudin-Shapiro officiel : code de Golay exact aux puissances de 2, tronque sinon.
+    rs = np.asarray(ms.generate_rudin_shapiro_1d(n), dtype=np.uint8).ravel()
+    if rs.shape == (n,):
+        refs["Reference Rudin-Shapiro 1D (officiel)"] = rs
     for variant, label in (("max_mf", "MPS-MaxMF"), ("alt", "MPS-Alt")):
         try:
             b = np.asarray(ms.get_mps_code_1d(n, variant), dtype=np.uint8).ravel()
