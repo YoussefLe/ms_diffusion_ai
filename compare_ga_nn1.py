@@ -71,6 +71,8 @@ METHOD_RANDOM = "GA depart aleatoire"
 METHOD_NN1 = "GA depart NN1"
 METHOD_RANDOM_REFINED = "GA aleatoire + affinage local"
 METHOD_NN1_REFINED = "GA NN1 + affinage local"
+METHOD_NN1_REFS = "GA depart NN1 + refs officielles"
+METHOD_NN1_REFS_REFINED = "GA NN1 + refs officielles + affinage local"
 REF_RS = "Reference Rudin-Shapiro (reproduite)"
 REF_RS2D = "Reference Golay-RS separable (reproduite)"
 CTX_NN1_SEQ = "NN1 sequence stockee (sans GA)"
@@ -287,8 +289,33 @@ def _run_pair_2d(n: int, seed: int, pop: int, gens: int, refine_iters: int,
                                 "best_bits": res_nn1.best_bits.tolist()}), res_nn1.best_bits))
     histories.append(_history_entry("2D", n, METHOD_NN1, res_nn1))
 
+    # Troisieme depart : population NN1 + references officielles (Luke, MPS), meme budget.
+    # Les references remplacent des individus aleatoires, juste apres les codes NN1.
+    to_refine = [(res_rand, METHOD_RANDOM_REFINED), (res_nn1, METHOD_NN1_REFINED)]
+    refs = ob.official_references_2d(n)
+    if refs:
+        init_r = init.copy()
+        names_r = list(names)
+        for k, (ref_name, ref_bits) in enumerate(refs.items()):
+            slot = len(names) + k
+            if slot >= pop:
+                break
+            init_r[slot] = ref_bits.astype(np.int8)
+            names_r.append(ref_name)
+        rng = np.random.default_rng(seed * 1000 + 500 + n + 1)
+        t0 = time.perf_counter()
+        res_refs = genetic_algorithm_exact(cfg, judge, rng=rng, init_population=init_r,
+                                           init_names=names_r, pop_size=pop, gens=gens,
+                                           name=METHOD_NN1_REFS)
+        res_refs.elapsed_s = time.perf_counter() - t0
+        rows.append(_add_official(_res_row("2D", n, METHOD_NN1_REFS, res_refs, seed,
+                             extra={"codes_initialisation": names_r,
+                                    "best_bits": res_refs.best_bits.tolist()}), res_refs.best_bits))
+        histories.append(_history_entry("2D", n, METHOD_NN1_REFS, res_refs))
+        to_refine.append((res_refs, METHOD_NN1_REFS_REFINED))
+
     if do_refine:
-        for res, method in ((res_rand, METHOD_RANDOM_REFINED), (res_nn1, METHOD_NN1_REFINED)):
+        for res, method in to_refine:
             t0 = time.perf_counter()
             bits, metrics, evals = refine_2d(res.best_bits, judge, iterations=refine_iters,
                                             nb_candidates=refine_cand,
