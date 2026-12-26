@@ -37,7 +37,7 @@ from optimization.load_nn1 import warmstart_population_1d, warmstart_population_
 from optimization.local_refine import refine_1d, refine_2d
 from optimization.optimizers import genetic_algorithm_exact
 from physics.exact_judge import ExactJudge1D, ExactJudge2D
-from physics.golay_1d import golay_1d_bits
+from physics.golay_1d import references_turyn_1d, references_turyn_2d
 from physics import official_backend as ob
 
 C_MM_GHZ = 299.792458  # vitesse de la lumiere en mm.GHz : lambda (mm) = 299.79 / f (GHz)
@@ -70,7 +70,9 @@ def population_depart(n: int, pop: int, seed: int, partner_dir, codes_en_plus: L
             noms.append(nm)
     except Exception as e:  # pas de resultats NN1 du binome pour ce N
         print(f"  (pas de codes NN1 pour N = {n} : {type(e).__name__} ; on continue sans)")
-    for nm, b in ob.official_references_2d(n).items():
+    refs_2d = dict(ob.official_references_2d(n))
+    refs_2d.update(references_turyn_2d(n))   # Golay exacts (construction de Turyn)
+    for nm, b in refs_2d.items():
         graines.append(b.astype(np.uint8))
         noms.append(nm)
     for k, b in enumerate(codes_en_plus):
@@ -107,10 +109,9 @@ def population_depart_1d(n: int, pop: int, seed: int, partner_dir, codes_en_plus
     for nm, b in ob.official_references_1d(n).items():
         graines.append(b.astype(np.uint8))
         noms.append(nm)
-    g = golay_1d_bits(n)
-    if g is not None:
-        graines.append(g)
-        noms.append("Reference Golay 1D exact (construction de Turyn)")
+    for nm, b in references_turyn_1d(n).items():   # Golay exact (construction de Turyn)
+        graines.append(b)
+        noms.append(nm)
     for k, b in enumerate(codes_en_plus):
         graines.append(b.astype(np.uint8).ravel())
         noms.append(f"Code en plus {k}")
@@ -153,7 +154,7 @@ def main_1d(args, n: int, dx: float, seeds: List[int], out: Path) -> None:
     for i, nm in enumerate(noms0):
         b = pop0[i].astype(np.uint8)
         s = float(judge.score(b[None])[0])
-        print(f"   {nm:<55} Dmax = {s:6.2f} dB")
+        print(f"   {nm:<66} Dmax = {s:6.2f} dB")
         candidats.append((s, f"Depart : {nm}", b))
 
     for seed in seeds:
@@ -275,7 +276,7 @@ def main() -> None:
     for i, nm in enumerate(noms0):
         b = pop0[i].astype(np.uint8)
         s = float(judge.score(b[None])[0])
-        print(f"   {nm:<55} Dmax = {s:6.2f} dB")
+        print(f"   {nm:<66} Dmax = {s:6.2f} dB")
         candidats.append((s, f"Depart : {nm}", b))
 
     for seed in seeds:

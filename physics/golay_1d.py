@@ -74,3 +74,68 @@ def golay_1d_bits(n: int) -> Optional[np.ndarray]:
     if p is None:
         return None
     return ((1 - p[0]) // 2).astype(np.uint8)
+
+
+# ---------------------------------------------------------------------------
+# 2D : separable et non separable (paires de Golay 2D binaires exactes)
+# ---------------------------------------------------------------------------
+def _autocorr_2d(A: np.ndarray) -> np.ndarray:
+    """Autocorrelation aperiodique 2D exacte (par FFT, arrondie : entrees entieres)."""
+    m, n = A.shape
+    F = np.fft.fft2(A.astype(np.float64), s=(2 * m - 1, 2 * n - 1))
+    return np.rint(np.real(np.fft.ifft2(F * np.conj(F)))).astype(np.int64)
+
+
+def est_paire_golay_2d(A: np.ndarray, B: np.ndarray) -> bool:
+    s = _autocorr_2d(A) + _autocorr_2d(B)
+    s[0, 0] -= 2 * A.size
+    return bool(np.all(s == 0))
+
+
+def golay_2d_separable_bits(n: int) -> Optional[np.ndarray]:
+    """Produit exterieur de deux sequences de Golay 1D exactes (B = b XOR b^T), ou None."""
+    b = golay_1d_bits(n)
+    if b is None:
+        return None
+    return (b[:, None] ^ b[None, :]).astype(np.uint8)
+
+
+def golay_2d_bits(n: int) -> Optional[np.ndarray]:
+    """Matrice de Golay 2D binaire exacte (non separable) n x n, ou None.
+
+    A partir d'une paire 1D (a, b) de longueur n : e = (a+b)/2, f = (a-b)/2 (supports
+    disjoints) et A = e c^T + f d^T avec (c, d) = (a, b) eventuellement renversees ;
+    on garde la combinaison dont la paire (A, B) est une paire de Golay 2D (verifiee).
+    """
+    p = paire_golay(n)
+    if p is None:
+        return None
+    a, b = p
+    e, f = (a + b) // 2, (a - b) // 2
+    for C in (a, a[::-1]):
+        for D in (b, b[::-1]):
+            A = np.outer(e, C) + np.outer(f, D)
+            if not set(np.unique(A)) <= {-1, 1}:
+                continue
+            for B in (np.outer(e, D) - np.outer(f, C),
+                      np.outer(e, D[::-1]) - np.outer(f, C[::-1]),
+                      (np.outer(e, D[::-1]) - np.outer(f, C[::-1]))[::-1, ::-1]):
+                if set(np.unique(B)) <= {-1, 1} and est_paire_golay_2d(A, B):
+                    return ((1 - A) // 2).astype(np.uint8)
+    return None
+
+
+def references_turyn_1d(n: int) -> dict:
+    g = golay_1d_bits(n)
+    return {} if g is None else {"Reference Golay 1D exact (construction de Turyn)": g}
+
+
+def references_turyn_2d(n: int) -> dict:
+    refs = {}
+    s = golay_2d_separable_bits(n)
+    if s is not None:
+        refs["Reference Golay 2D separable exact (construction de Turyn)"] = s
+    g = golay_2d_bits(n)
+    if g is not None:
+        refs["Reference Golay 2D non separable exact (construction de Turyn)"] = g
+    return refs
