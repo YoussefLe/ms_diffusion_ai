@@ -26,6 +26,22 @@ except ImportError:  # package absent: documented, not fatal
 N_FFT_2D = 512  # same resolution as the local 2D judge and the partner scripts
 
 
+N_FFT_1D = 1024  # meme valeur que simulateur_1d.N_FFT_OFFICIEL
+
+
+def official_metrics_1d(bits, dx=0.5, theta_inc_deg=0.0, n_fft=N_FFT_1D):
+    """Official 1D metrics (compute_metrics_1d) for one sequence, or None if unavailable."""
+    if not AVAILABLE:
+        return None
+    b = np.asarray(bits, dtype=np.uint8).ravel()
+    cfg = ms.MetasurfaceConfig(nx=b.size, ny=1, dx=dx, wavelength=1.0,
+                               theta_inc_deg=theta_inc_deg, n_fft_x=n_fft)
+    m = ms.compute_metrics_1d(b, cfg)
+    return {"directivity_max_db": float(m["directivity_max_db"]),
+            "peak_reduction_db": float(m["peak_reduction_db"]),
+            "eta_vis": float(m["eta_vis"])}
+
+
 def official_metrics_2d(bits: np.ndarray, dx: float = 0.5, dy: float = 0.5,
                         theta_inc_deg: float = 0.0, phi_inc_deg: float = 0.0
                         ) -> Optional[Dict[str, float]]:

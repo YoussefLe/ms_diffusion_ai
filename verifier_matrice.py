@@ -39,6 +39,9 @@ except ImportError:
 
 FICHIER_MATRICE = "affinage_2d_meilleure.npy"
 FICHIER_RESULTAT = "affinage_2d_resultat.json"
+FICHIER_SEQUENCE_1D = "sequence_1d_meilleure.npy"      # ecrits par generer_matrice.py --dim 1d
+FICHIER_RESULTAT_1D = "sequence_1d_resultat.json"
+N_U_1D = 20001         # grille fine en u du calcul independant 1D
 N_THETA = 361          # grille angulaire du calcul independant (plus fine que l'officielle : 181)
 N_PHI = 720
 N_FFT = 512            # meme valeur que dans affinage_2d.py
@@ -69,10 +72,90 @@ def quadrature_hemisphere(n_theta, n_phi):
     return th, ph, dom
 
 
+def verifier_1d():
+    """Meme verification pour une sequence 1D (generer_matrice.py --dim 1d).
+
+    Formule 1D des collegues : AF(u) = somme_n I_n exp(j 2 pi (dx/lambda) n (u - u_s)),
+    P = |AF|^2 / N^2, Dmax = pic sur |u| <= 1 / moyenne sur u (integrale en u, sans
+    ponderation par l'angle solide, comme compute_metrics_1d).
+    """
+    b = np.load(FICHIER_SEQUENCE_1D).astype(np.uint8).ravel()
+    with open(FICHIER_RESULTAT_1D) as f:
+        res = json.load(f)
+    c = res["configuration"]
+    n, dx, ti = int(c["N"]), float(c["dx_sur_lambda"]), float(c["theta_inc_deg"])
+    n_fft = int(c.get("n_fft_officiel", 1024))
+    annonce = res["meilleure"]["metriques"]
+    print(f"Sequence : {FICHIER_SEQUENCE_1D}  ({res['meilleure']['code']})")
+    print(f"Configuration 1D : N = {n}, dx = {dx:.4f} lambda, theta_inc = {ti} deg")
+
+    # ---------- 1. coherence avec le simulateur officiel ----------
+    print("\n1. Coherence fichier / configuration / simulateur officiel")
+    ok_forme = b.size == n
+    ok_bits = bool(np.all((b == 0) | (b == 1)))
+    print(f"   longueur {b.size} = {n} : {'OK' if ok_forme else 'ERREUR'}")
+    print(f"   bits uniquement 0/1 : {'OK' if ok_bits else 'ERREUR'}")
+    cfg = ms.MetasurfaceConfig(nx=n, ny=1, dx=dx, wavelength=1.0, theta_inc_deg=ti, n_fft_x=n_fft)
+    m = ms.compute_metrics_1d(b, cfg)
+    ecart_max = 0.0
+    for k in ("directivity_max_db", "peak_reduction_db", "eta_vis"):
+        e = abs(float(m[k]) - float(annonce[k]))
+        ecart_max = max(ecart_max, e)
+        print(f"   {k:<20} enregistre {float(annonce[k]):9.4f}   recalcule {float(m[k]):9.4f}   ecart {e:.2e}")
+    print(f"   -> {'OK : la sequence enregistree est bien celle evaluee' if ecart_max < 1e-6 else 'ATTENTION : ecart, sequence ou configuration differente'}")
+
+    # ---------- 2. calcul independant ----------
+    print("\n2. Calcul independant (somme directe, sans le code des collegues)")
+    I = 1.0 - 2.0 * b.astype(np.float64)
+    us = np.sin(np.radians(ti))
+    u = np.linspace(-1.0, 1.0, N_U_1D)
+    k_idx = np.arange(n)[:, None]
+    P = np.empty(u.size)
+    for d in range(0, u.size, 5000):
+        f = slice(d, d + 5000)
+        af = I @ np.exp(1j * 2 * np.pi * dx * k_idx * (u[f] - us)[None, :])
+        P[f] = np.abs(af) ** 2 / float(n) ** 2
+    moyenne = float(np.trapezoid(P, u) / 2.0) if hasattr(np, "trapezoid") else float(np.trapz(P, u) / 2.0)
+    dmax_ind = 10 * np.log10(P.max() / moyenne)
+    th_pic = np.degrees(np.arcsin(u[int(np.argmax(P))]))
+    e = abs(dmax_ind - float(m["directivity_max_db"]))
+    print(f"   Dmax independante : {dmax_ind:.3f} dB   officielle : {float(m['directivity_max_db']):.3f} dB   ecart {e:.3f} dB")
+    print(f"   direction du pic : theta = {th_pic:.1f} deg")
+    print(f"   -> {'OK' if e <= TOLERANCE_DB else 'ATTENTION'} (tolerance {TOLERANCE_DB} dB)")
+
+    # ---------- 3. figure ----------
+    try:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+    except ImportError:
+        return
+    fig, ax = plt.subplots(2, 1, figsize=(10, 6), gridspec_kw={"height_ratios": [3, 1]})
+    ax[0].plot(np.degrees(np.arcsin(u)), 10 * np.log10(np.maximum(P, 1e-12)), lw=1)
+    ax[0].axvline(ti, color="r", ls=":", label="direction speculaire")
+    ax[0].set_xlabel("theta (degres)"); ax[0].set_ylabel("P (dB)")
+    ax[0].set_ylim(10 * np.log10(P.max()) - 40, 10 * np.log10(P.max()) + 2)
+    ax[0].grid(alpha=0.3); ax[0].legend(fontsize=8)
+    ax[0].set_title(f"Diagramme recalcule independamment ; Dmax = {dmax_ind:.2f} dB")
+    ax[1].imshow(b[None, :], cmap="gray_r", aspect="auto", interpolation="nearest")
+    ax[1].set_yticks([]); ax[1].set_xlabel("indice n de la cellule")
+    ax[1].set_title(f"Sequence de codage, N = {n} (noir = 1 = 180 deg)")
+    fig.suptitle(f"Verification independante 1D : N = {n}, dx = {dx:.3f} lambda, theta_inc = {ti} deg")
+    fig.tight_layout()
+    fig.savefig("verification_sequence_1d.png", dpi=120)
+    plt.close(fig)
+    print("\n3. Figure : verification_sequence_1d.png")
+
+
 def main():
     # Dossier optionnel en argument : python verifier_matrice.py matrice_finale
     if len(sys.argv) > 1:
         os.chdir(sys.argv[1])
+    # Sequence 1D (generer_matrice.py --dim 1d) si ses fichiers sont presents, sinon matrice 2D
+    if os.path.exists(FICHIER_SEQUENCE_1D) and os.path.exists(FICHIER_RESULTAT_1D) \
+            and not os.path.exists(FICHIER_MATRICE):
+        verifier_1d()
+        return
     B = np.load(FICHIER_MATRICE)
     with open(FICHIER_RESULTAT) as f:
         res = json.load(f)
