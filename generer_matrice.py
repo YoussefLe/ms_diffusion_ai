@@ -179,6 +179,8 @@ def main() -> None:
           f"({'OK' if faisable else 'SOUS LE SEUIL'})")
 
     np.save(out / "affinage_2d_meilleure.npy", B.astype(np.uint8))
+    # Meme matrice en CSV (lignes = axe y / pas dy, colonnes = axe x / pas dx ; 1 = 180 deg)
+    np.savetxt(out / "affinage_2d_meilleure.csv", B.astype(np.uint8), fmt="%d", delimiter=",")
     resultat = {
         "configuration": {"NX": n, "NY": n, "dx_sur_lambda": dx, "dy_sur_lambda": dy,
                           "theta_inc_deg": ti, "phi_inc_deg": pi_,
