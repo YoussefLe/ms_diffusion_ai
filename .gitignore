@@ -17,3 +17,5 @@ _tmp_*
 .vscode/
 mes_resultats*/
 *.patch
+matrice_*/
+essai_*/
