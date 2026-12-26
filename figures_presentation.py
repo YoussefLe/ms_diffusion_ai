@@ -73,7 +73,8 @@ def main(path):
         refs = sub[sub["method"].str.startswith("Reference")]
         best_ref = [refs[refs["N"] == n]["D"].min() for n in ns]
         # references : marqueurs seuls (ce ne sont pas les memes codes d'un N a l'autre)
-        ax.plot(x, best_ref, color=GRIS, ls="none", marker="s", ms=10,
+        ax.plot(x, best_ref, color=GRIS, ls="none", marker="s", ms=14,
+                mfc="none", mew=2, zorder=5,
                 label="Meilleure reference a ce N (Golay/RS, Luke, MPS)")
         for label, m1, m2, col in METHODES:
             rows = sub[sub["method"] == (m1 if dim == "1D" else m2)].set_index("N")["D"]
