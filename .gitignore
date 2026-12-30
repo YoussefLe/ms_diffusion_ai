@@ -14,3 +14,9 @@ Thumbs.db
 
 # Local scratch and temporary files
 _tmp_*
+.vscode/
+mes_resultats*/
+*.patch
+matrice_*/
+essai_*/
+sequence_*/

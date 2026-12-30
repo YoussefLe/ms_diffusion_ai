@@ -40,6 +40,7 @@ import json
 import shutil
 import statistics
 import time
+from dataclasses import replace
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
@@ -60,6 +61,22 @@ from optimization.local_refine import refine_1d, refine_2d
 from optimization.optimizers import ExactOptResult, genetic_algorithm_exact
 from physics.exact_judge import ExactJudge1D, ExactJudge2D
 from physics.reference_codes import rudin_shapiro_1d, rudin_shapiro_2d
+from physics import official_backend as ob
+from physics.golay_1d import references_turyn_1d, references_turyn_2d
+
+
+def _refs_1d(n: int) -> dict:
+    """References 1D : officielles (Rudin-Shapiro, MPS) + Golay exact (construction de Turyn)."""
+    refs = dict(ob.official_references_1d(n))
+    refs.update(references_turyn_1d(n))
+    return refs
+
+
+def _refs_2d(n: int) -> dict:
+    """References 2D : officielles (Golay-RS, Luke, MPS) + Golay exacts separable et non separable."""
+    refs = dict(ob.official_references_2d(n))
+    refs.update(references_turyn_2d(n))
+    return refs
 
 BASE_DIR = Path(__file__).resolve().parent
 OUT_DIR = BASE_DIR / "outputs"
@@ -69,9 +86,14 @@ METHOD_RANDOM = "GA depart aleatoire"
 METHOD_NN1 = "GA depart NN1"
 METHOD_RANDOM_REFINED = "GA aleatoire + affinage local"
 METHOD_NN1_REFINED = "GA NN1 + affinage local"
+METHOD_NN1_REFS = "GA depart NN1 + refs officielles"
+METHOD_NN1_REFS_REFINED = "GA NN1 + refs officielles + affinage local"
 REF_RS = "Reference Rudin-Shapiro (reproduite)"
 REF_RS2D = "Reference Golay-RS separable (reproduite)"
 CTX_NN1_SEQ = "NN1 sequence stockee (sans GA)"
+
+# Reglages du GA modifiables en ligne de commande (vide = reglages d'origine).
+GA_OVERRIDES: dict = {}
 CTX_BINOME_MAT = "Matrice IA separable du binome (sans GA)"
 
 ALIGNMENT_NOTES = {
@@ -132,6 +154,16 @@ def _res_row(dim, n, method, res: ExactOptResult, seed, extra=None) -> dict:
                 res.physics_evals, res.elapsed_s, seed, res.feasible, extra)
 
 
+def _add_official(row: dict, bits) -> dict:
+    """Add the official metrics (colleagues' simulator) to a 2D row, if available."""
+    m = ob.official_metrics_2d(bits)
+    if m is not None:
+        row["Dmax_officiel_db"] = round(m["directivity_max_db"], 4)
+        row["PeakRed_officiel_db"] = round(m["peak_reduction_db"], 4)
+        row["eta_vis_officiel"] = round(m["eta_vis"], 4)
+    return row
+
+
 def _history_entry(dim: str, n: int, method: str, res: ExactOptResult) -> dict:
     return {"dimension": dim, "N": int(n), "method": method,
             "evals": list(map(int, res.history_evals)),
@@ -145,6 +177,7 @@ def _run_pair_1d(n: int, seed: int, pop: int, gens: int, refine_iters: int,
                  do_refine: bool, nn1_inf: int, base_dir: Optional[str]
                  ) -> Tuple[List[dict], List[dict]]:
     cfg = Config.create("1D", n, seed=seed)
+    cfg = replace(cfg, opt=replace(cfg.opt, **GA_OVERRIDES))
     judge = ExactJudge1D(n)
     rows: List[dict] = []
     histories: List[dict] = []
@@ -181,8 +214,10 @@ def _run_pair_1d(n: int, seed: int, pop: int, gens: int, refine_iters: int,
     histories.append(_history_entry("1D", n, METHOD_RANDOM, res_rand))
 
     # GA, NN1 warm start: same RNG stream, same budget, only the seeds differ.
+    # "GA depart NN1" = codes NN1 uniquement + aleatoires (aucune reference) :
+    # mesure l'apport de l'IA seule. Les references vont dans "GA depart NN1 + refs".
     init, names = warmstart_population_1d(base=base_dir, n=n, pop=pop,
-                                         nn1_codes=nn1_inf, seed=seed)
+                                         nn1_codes=nn1_inf, seed=seed, include_refs=False)
     rng = np.random.default_rng(seed * 1000 + n + 1)
     t0 = time.perf_counter()
     res_nn1 = genetic_algorithm_exact(cfg, judge, rng=rng, init_population=init,
@@ -194,8 +229,40 @@ def _run_pair_1d(n: int, seed: int, pop: int, gens: int, refine_iters: int,
                                 "best_bits": res_nn1.best_bits.tolist()}))
     histories.append(_history_entry("1D", n, METHOD_NN1, res_nn1))
 
+    # Codes MPS officiels 1D : lignes de reference + troisieme depart (NN1 + refs), meme budget.
+    to_refine = [(res_rand, METHOD_RANDOM_REFINED), (res_nn1, METHOD_NN1_REFINED)]
+    refs = _refs_1d(n)
+    for ref_name, ref_bits in refs.items():
+        mr = judge.evaluate(ref_bits[None, :])
+        rows.append(_row_from_metrics("1D", n, ref_name, {
+            "directivity_max_db": float(mr.dmax_db[0]),
+            "peak_reduction_db": float(mr.peak_reduction_db[0]),
+            "eta_vis": float(mr.eta_vis[0]),
+        }, evals=1, elapsed=0.0, seed=seed, feasible=bool(mr.eta_vis[0] >= judge.seuil_eta),
+            extra={"bits": ref_bits.tolist()}))
+    if refs:
+        init_r = init.copy()
+        names_r = list(names)
+        for k, (ref_name, ref_bits) in enumerate(refs.items()):
+            slot = len(names) + k
+            if slot >= pop:
+                break
+            init_r[slot] = ref_bits.astype(np.int8)
+            names_r.append(ref_name)
+        rng = np.random.default_rng(seed * 1000 + n + 1)
+        t0 = time.perf_counter()
+        res_refs = genetic_algorithm_exact(cfg, judge, rng=rng, init_population=init_r,
+                                           init_names=names_r, pop_size=pop, gens=gens,
+                                           name=METHOD_NN1_REFS)
+        res_refs.elapsed_s = time.perf_counter() - t0
+        rows.append(_res_row("1D", n, METHOD_NN1_REFS, res_refs, seed,
+                             extra={"codes_initialisation": names_r,
+                                    "best_bits": res_refs.best_bits.tolist()}))
+        histories.append(_history_entry("1D", n, METHOD_NN1_REFS, res_refs))
+        to_refine.append((res_refs, METHOD_NN1_REFS_REFINED))
+
     if do_refine:
-        for res, method in ((res_rand, METHOD_RANDOM_REFINED), (res_nn1, METHOD_NN1_REFINED)):
+        for res, method in to_refine:
             t0 = time.perf_counter()
             bits, metrics, evals = refine_1d(res.best_bits, judge, iterations=refine_iters,
                                             rng=np.random.default_rng(seed + 7))
@@ -216,60 +283,101 @@ def _run_pair_2d(n: int, seed: int, pop: int, gens: int, refine_iters: int,
                  refine_cand: int, do_refine: bool, base_dir: Optional[str]
                  ) -> Tuple[List[dict], List[dict]]:
     cfg = Config.create("2D", n, seed=seed)
+    cfg = replace(cfg, opt=replace(cfg.opt, **GA_OVERRIDES))
     judge = ExactJudge2D(n, n)
     rows: List[dict] = []
     histories: List[dict] = []
 
     m = judge.evaluate(rudin_shapiro_2d(n, n)[None, :, :])
-    rows.append(_row_from_metrics("2D", n, REF_RS2D, {
+    rows.append(_add_official(_row_from_metrics("2D", n, REF_RS2D, {
         "directivity_max_db": float(m.dmax_db[0]),
         "peak_reduction_db": float(m.peak_reduction_db[0]),
         "eta_vis": float(m.eta_vis[0]),
-    }, evals=1, elapsed=0.0, seed=seed, feasible=bool(m.eta_vis[0] >= judge.seuil_eta)))
+    }, evals=1, elapsed=0.0, seed=seed, feasible=bool(m.eta_vis[0] >= judge.seuil_eta)),
+        rudin_shapiro_2d(n, n)))
+
+    # Official references (Golay 2D Luke, MPS) generated by the colleagues' package.
+    for ref_name, ref_bits in _refs_2d(n).items():
+        mr = judge.evaluate(ref_bits[None, :, :])
+        rows.append(_add_official(_row_from_metrics("2D", n, ref_name, {
+            "directivity_max_db": float(mr.dmax_db[0]),
+            "peak_reduction_db": float(mr.peak_reduction_db[0]),
+            "eta_vis": float(mr.eta_vis[0]),
+        }, evals=1, elapsed=0.0, seed=seed, feasible=bool(mr.eta_vis[0] >= judge.seuil_eta)),
+            ref_bits))
 
     mat = load_matrix(base=base_dir, n=n)
     rec = load_matrix_metrics(base=base_dir, n=n)
     mm = judge.evaluate(mat[None, :, :])
-    rows.append(_row_from_metrics("2D", n, CTX_BINOME_MAT, {
+    rows.append(_add_official(_row_from_metrics("2D", n, CTX_BINOME_MAT, {
         "directivity_max_db": float(mm.dmax_db[0]),
         "peak_reduction_db": float(mm.peak_reduction_db[0]),
         "eta_vis": float(mm.eta_vis[0]),
     }, evals=1, elapsed=0.0, seed=seed, feasible=bool(mm.eta_vis[0] >= judge.seuil_eta),
         extra={"Dmax_2D_officielle_binome": rec.get("directivity_max_db"),
-               "eta_vis_officielle_binome": rec.get("eta_vis")}))
+               "eta_vis_officielle_binome": rec.get("eta_vis")}), mat))
 
     rng = np.random.default_rng(seed * 1000 + 500 + n)
     t0 = time.perf_counter()
     res_rand = genetic_algorithm_exact(cfg, judge, rng=rng, pop_size=pop, gens=gens,
                                        name=METHOD_RANDOM)
     res_rand.elapsed_s = time.perf_counter() - t0
-    rows.append(_res_row("2D", n, METHOD_RANDOM, res_rand, seed,
-                         extra={"best_bits": res_rand.best_bits.tolist()}))
+    rows.append(_add_official(_res_row("2D", n, METHOD_RANDOM, res_rand, seed,
+                         extra={"best_bits": res_rand.best_bits.tolist()}), res_rand.best_bits))
     histories.append(_history_entry("2D", n, METHOD_RANDOM, res_rand))
 
-    init, names = warmstart_population_2d(base=base_dir, n=n, pop=pop, seed=seed)
+    # "GA depart NN1" = codes IA uniquement + aleatoires (aucune reference).
+    init, names = warmstart_population_2d(base=base_dir, n=n, pop=pop, seed=seed,
+                                         include_refs=False)
     rng = np.random.default_rng(seed * 1000 + 500 + n + 1)
     t0 = time.perf_counter()
     res_nn1 = genetic_algorithm_exact(cfg, judge, rng=rng, init_population=init,
                                       init_names=names, pop_size=pop, gens=gens,
                                       name=METHOD_NN1)
     res_nn1.elapsed_s = time.perf_counter() - t0
-    rows.append(_res_row("2D", n, METHOD_NN1, res_nn1, seed,
-                         extra={"codes_initialisation": names}))
+    rows.append(_add_official(_res_row("2D", n, METHOD_NN1, res_nn1, seed,
+                         extra={"codes_initialisation": names,
+                                "best_bits": res_nn1.best_bits.tolist()}), res_nn1.best_bits))
     histories.append(_history_entry("2D", n, METHOD_NN1, res_nn1))
 
+    # Troisieme depart : population NN1 + references officielles (Luke, MPS), meme budget.
+    # Les references remplacent des individus aleatoires, juste apres les codes NN1.
+    to_refine = [(res_rand, METHOD_RANDOM_REFINED), (res_nn1, METHOD_NN1_REFINED)]
+    refs = _refs_2d(n)
+    if refs:
+        init_r = init.copy()
+        names_r = list(names)
+        for k, (ref_name, ref_bits) in enumerate(refs.items()):
+            slot = len(names) + k
+            if slot >= pop:
+                break
+            init_r[slot] = ref_bits.astype(np.int8)
+            names_r.append(ref_name)
+        rng = np.random.default_rng(seed * 1000 + 500 + n + 1)
+        t0 = time.perf_counter()
+        res_refs = genetic_algorithm_exact(cfg, judge, rng=rng, init_population=init_r,
+                                           init_names=names_r, pop_size=pop, gens=gens,
+                                           name=METHOD_NN1_REFS)
+        res_refs.elapsed_s = time.perf_counter() - t0
+        rows.append(_add_official(_res_row("2D", n, METHOD_NN1_REFS, res_refs, seed,
+                             extra={"codes_initialisation": names_r,
+                                    "best_bits": res_refs.best_bits.tolist()}), res_refs.best_bits))
+        histories.append(_history_entry("2D", n, METHOD_NN1_REFS, res_refs))
+        to_refine.append((res_refs, METHOD_NN1_REFS_REFINED))
+
     if do_refine:
-        for res, method in ((res_rand, METHOD_RANDOM_REFINED), (res_nn1, METHOD_NN1_REFINED)):
+        for res, method in to_refine:
             t0 = time.perf_counter()
             bits, metrics, evals = refine_2d(res.best_bits, judge, iterations=refine_iters,
                                             nb_candidates=refine_cand,
                                             rng=np.random.default_rng(seed + 13))
             elapsed = time.perf_counter() - t0
-            rows.append(_row_from_metrics(
+            rows.append(_add_official(_row_from_metrics(
                 "2D", n, method, metrics, res.physics_evals + evals,
                 res.elapsed_s + elapsed, seed,
                 feasible=bool(metrics["eta_vis"] >= judge.seuil_eta),
-                extra={"bits_inverses": metrics.get("bits_inverses")}))
+                extra={"bits_inverses": metrics.get("bits_inverses"),
+                       "best_bits": bits.tolist()}), bits))
     return rows, histories
 
 
@@ -368,6 +476,7 @@ def run_comparison(
         "judge_backend": "local_reimplementation",
         "judge_validation": judge_validation(base_dir),
         "alignment": ALIGNMENT_NOTES,
+        "official_backend_available": ob.AVAILABLE,
         "budget": {
             "seed": seed,
             "population_1D": pop_1d, "generations_1D": gens_1d,
@@ -389,6 +498,7 @@ def run_comparison(
 
     csv_path = out / "comparison_ga_vs_nn1.csv"
     cols = ["dimension", "N", "method", "Dmax_db", "PeakRed_db", "eta_vis",
+            "Dmax_officiel_db", "PeakRed_officiel_db", "eta_vis_officiel",
             "physics_evals", "elapsed_s", "feasible", "seed", "judge_backend"]
     with open(csv_path, "w", newline="", encoding="utf-8") as f:
         w = csv.DictWriter(f, fieldnames=cols, extrasaction="ignore")
@@ -688,12 +798,18 @@ def parse_args() -> argparse.Namespace:
     p.add_argument("--skip-2d", action="store_true")
     p.add_argument("--skip-refine", action="store_true")
     p.add_argument("--quick", action="store_true", help="tiny smoke run on N=16 only")
+    p.add_argument("--mutation-bits", type=int, default=0,
+                   help="max bits inverses par enfant (0 = taux par bit d'origine)")
+    p.add_argument("--crossover", choices=("uniform", "block"), default="uniform")
+    p.add_argument("--n-elite", type=int, default=1)
     p.add_argument("--out-dir", default=None)
     return p.parse_args()
 
 
 def main() -> None:
     args = parse_args()
+    GA_OVERRIDES.update(ga_mutation_bits=args.mutation_bits,
+                        ga_crossover_mode=args.crossover, ga_n_elite=args.n_elite)
     if args.judge == "official":
         raise SystemExit("--judge official: no verified official backend is available in this environment")
     sizes_1d = [int(s) for s in args.sizes.split(",") if s.strip()]

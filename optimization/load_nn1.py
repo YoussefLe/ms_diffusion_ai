@@ -289,10 +289,24 @@ def _dedup(bits_list: List[np.ndarray]) -> List[np.ndarray]:
     return out
 
 
+def _dedup_named(seeds: List[np.ndarray], names: List[str]) -> Tuple[List[np.ndarray], List[str]]:
+    """Like _dedup, but keeps each name aligned with its code."""
+    seen, out_s, out_n = set(), [], []
+    for b, nm in zip(seeds, names):
+        b = np.asarray(b, dtype=np.uint8)
+        key = (b.shape, b.tobytes())
+        if key in seen:
+            continue
+        seen.add(key)
+        out_s.append(b)
+        out_n.append(nm)
+    return out_s, out_n
+
+
 def warmstart_population_1d(base: Optional[str] = None, n: Optional[int] = None,
                             pop: int = 64, nn1_codes: int = 8,
-                            seed: int = 0) -> Tuple[np.ndarray, List[str]]:
-    """1D GA initial population: NN1 codes first, references, then random diversity."""
+                            seed: int = 0, include_refs: bool = True) -> Tuple[np.ndarray, List[str]]:
+    """1D GA initial population: NN1 codes first, references (if include_refs), then random."""
     from physics.reference_codes import rudin_shapiro_1d
 
     names: List[str] = []
@@ -309,20 +323,22 @@ def warmstart_population_1d(base: Optional[str] = None, n: Optional[int] = None,
             names.append(f"NN1 inference {j}")
     except Exception:
         pass  # torch/model artifact unavailable for this size: documented, not fatal
-    seeds.append(rudin_shapiro_1d(seqs.n or n))
-    names.append("Rudin-Shapiro")
-    seeds = _dedup(seeds)[:pop]
+    if include_refs:
+        seeds.append(rudin_shapiro_1d(seqs.n or n))
+        names.append("Rudin-Shapiro")
+    seeds, names = _dedup_named(seeds, names)
+    seeds, names = seeds[:pop], names[:pop]
     rng = np.random.default_rng(seed)
     population = rng.integers(0, 2, size=(pop, seeds[0].size if seeds else n)).astype(np.int8)
     for i, b in enumerate(seeds):
         population[i] = b.astype(np.int8)
-    return population, names[: len(seeds)]
+    return population, names
 
 
 def warmstart_population_2d(base: Optional[str] = None, n: Optional[int] = None,
                             pop: int = 32, seed: int = 0,
-                            nn1_pairs: int = 8) -> Tuple[np.ndarray, List[str]]:
-    """2D GA initial population: partner matrices / separable NN1 codes, RS, then random."""
+                            nn1_pairs: int = 8, include_refs: bool = True) -> Tuple[np.ndarray, List[str]]:
+    """2D GA initial population: partner matrices / separable NN1 codes, RS (if include_refs), then random."""
     from physics.reference_codes import outer_product_2d, rudin_shapiro_1d
 
     names: List[str] = []
@@ -338,18 +354,21 @@ def warmstart_population_2d(base: Optional[str] = None, n: Optional[int] = None,
         for a, b in pairs[:nn1_pairs]:
             seeds.append(outer_product_2d(seqs.bits[a], seqs.bits[b]))
             names.append(f"Produit externe NN1 ({a},{b})")
-    seeds.append(outer_product_2d(rudin_shapiro_1d(n), rudin_shapiro_1d(n)))
-    names.append("Golay-RS separable (reproduit)")
+    if include_refs:
+        seeds.append(outer_product_2d(rudin_shapiro_1d(n), rudin_shapiro_1d(n)))
+        names.append("Golay-RS separable (reproduit)")
     if n == 100:
         refined, _cfg = load_refined_matrix(base=base)
         seeds.append(refined)
         names.append("Matrice affinee 100x100 (binome, config dx=.45/dy=.3/30deg)")
-    seeds = [s for s in _dedup(seeds) if s.shape == (n, n)][:pop]
+    seeds, names = _dedup_named(seeds, names)
+    kept = [(s, nm) for s, nm in zip(seeds, names) if s.shape == (n, n)][:pop]
+    seeds, names = [s for s, _ in kept], [nm for _, nm in kept]
     rng = np.random.default_rng(seed)
     population = rng.integers(0, 2, size=(pop, n, n)).astype(np.int8)
     for i, b in enumerate(seeds):
         population[i] = b.astype(np.int8)
-    return population, names[: len(seeds)]
+    return population, names
 
 
 # ---------------------------------------------------------------------------

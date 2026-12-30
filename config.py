@@ -139,6 +139,13 @@ class OptConfig:
     ga_crossover_rate: float = 0.9
     ga_mutation_rate: float = 0.1
     ga_tournament_k: int = 3
+    #: mutation : nombre MAXIMAL de bits inverses par enfant (tire entre 1 et cette valeur).
+    #: 0 = ancien comportement (chaque bit inverse avec la probabilite ga_mutation_rate).
+    ga_mutation_bits: int = 0
+    #: croisement : "uniform" (ancien) ou "block" (echange d'un rectangle en 2D / d'un segment en 1D)
+    ga_crossover_mode: str = "uniform"
+    #: nombre de meilleurs individus recopies tels quels a chaque generation (elitisme)
+    ga_n_elite: int = 1
     sa_pool: int = 4096          # candidates scored per surrogate round
     sa_rounds: int = 6           # evolutionary rounds using the surrogate
     sa_elite: int = 64

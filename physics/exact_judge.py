@@ -109,7 +109,9 @@ class ExactJudge1D:
         # Incidence ramp exp(-j 2 pi dx~ n u_s), u_s = sin(theta_inc).
         us = float(np.sin(np.radians(theta_inc_deg)))
         idx = np.arange(self.n, dtype=np.float64)
-        self.ramp = np.exp(-1j * 2.0 * np.pi * self.dx_tilde * idx * us).astype(np.complex128)
+        # Signe + : apres le conj() de af_from_currents, on obtient bien exp(j 2 pi dx~ n (u - u_s)),
+        # coherent avec la base utilisee par l'affinage (sinon le diagramme est evalue en u + u_s).
+        self.ramp = np.exp(+1j * 2.0 * np.pi * self.dx_tilde * idx * us).astype(np.complex128)
         # Cell basis on the (shifted) FFT grid for the target field
         # AF(u) = sum_n I_n exp(j 2 pi dx~ n (u - u_s)); flipping bit n changes
         # AF by (-2 I_n) * basis[n] (spectrum already normalized by N, hence the
@@ -196,8 +198,9 @@ class ExactJudge2D:
         self.vs = float(np.sin(th) * np.sin(ph))
         n_idx = np.arange(self.nx, dtype=np.float64)[None, :]
         m_idx = np.arange(self.ny, dtype=np.float64)[:, None]
+        # Signe + : voir ExactJudge1D (coherence avec self.ex / self.ey de l'affinage).
         self.ramp = np.exp(
-            -1j * 2.0 * np.pi * (self.dx_tilde * n_idx * self.us + self.dy_tilde * m_idx * self.vs)
+            +1j * 2.0 * np.pi * (self.dx_tilde * n_idx * self.us + self.dy_tilde * m_idx * self.vs)
         ).astype(np.complex128)
         # Solid-angle weights scattered bilinearly onto the FFT grid (port of
         # affinage_2d.Critere2D weight construction).
